@@ -99,6 +99,36 @@
     return found ? found.label : 'iPhone 16 Pro';
   }
 
+  const CUSTOM_IMAGE_MODELS = ['galaxy-s25-ultra', 'pixel-9-pro', 'iphone-16'];
+
+  function getFinishSlug(finish) {
+    if (!finish || !finish.image) return 'aramid-obsidian';
+    const match = finish.image.match(/case-([a-z0-9-]+)\.(jpg|png|webp)$/i);
+    return match ? match[1] : 'aramid-obsidian';
+  }
+
+  function getModelImage(finish, modelId) {
+    if (modelId && CUSTOM_IMAGE_MODELS.indexOf(modelId) !== -1) {
+      return 'assets/images/models/' + modelId + '/case-' + getFinishSlug(finish) + '.jpg';
+    }
+    return finish.image;
+  }
+
+  function getModelAngles(finish, modelId) {
+    if (modelId && CUSTOM_IMAGE_MODELS.indexOf(modelId) !== -1) {
+      const slug = getFinishSlug(finish);
+      const base = 'assets/images/models/' + modelId + '/case-' + slug;
+      const bezelOrigin = modelId === 'pixel-9-pro' ? '48% 22%' : '35% 24%';
+      return [
+        { id: 'back', label: 'Back 3/4 View', image: base + '.jpg', origin: '50% 50%', scale: 1 },
+        { id: 'side', label: 'Side Profile & Buttons', image: base + '-side.jpg', origin: '50% 50%', scale: 1 },
+        { id: 'front', label: 'Front & MagSafe', image: base + '-front.jpg', origin: '50% 50%', scale: 1 },
+        { id: 'bezel', label: 'Camera Bezel Macro', image: base + '.jpg', origin: bezelOrigin, scale: 2.05 }
+      ];
+    }
+    return getFinishAngles(finish);
+  }
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -339,12 +369,14 @@
           'Inspect Compatible Models' +
         '</button>';
 
+    const cardImageSrc = getModelImage(activeFinish, isCompatible ? targetModelId : product.models[0]);
+
     return (
       '<article class="product-card reveal" style="--stagger:' + (idx % 4) + '" data-product-card="' + product.id + '" data-context="' + contextPrefix + '">' +
         '<div class="product-card__media">' +
           badgeHtml +
           '<button type="button" class="product-card__img-btn" data-quickview="' + product.id + '" aria-label="Inspect ' + escapeHtml(product.name) + ' in 3D and studio angles">' +
-            '<img class="product-card__img" src="' + activeFinish.image + '" alt="' + escapeHtml(product.name + ' in ' + activeFinish.name) + '" width="600" height="800" loading="lazy">' +
+            '<img class="product-card__img" src="' + cardImageSrc + '" alt="' + escapeHtml(product.name + ' for ' + targetModelLabel + ' in ' + activeFinish.name) + '" width="600" height="800" loading="lazy">' +
           '</button>' +
           '<button type="button" class="product-card__quick-view" data-quickview="' + product.id + '" aria-label="Open 360 degree 3D viewer for ' + escapeHtml(product.name) + '">360&deg; 3D</button>' +
         '</div>' +
@@ -556,12 +588,17 @@
     state.selectedFinishes[productId] = finishIdx;
     const finish = product.finishes[finishIdx];
 
+    const activeModelId = state.model !== 'all'
+      ? (product.models.indexOf(state.model) !== -1 ? state.model : product.models[0])
+      : (product.models.indexOf(state.defaultModel) !== -1 ? state.defaultModel : product.models[0]);
+    const activeImgSrc = getModelImage(finish, activeModelId);
+
     const cards = document.querySelectorAll('[data-product-card="' + productId + '"]');
     cards.forEach(function (card) {
       const img = card.querySelector('.product-card__img');
       if (img) {
-        img.src = finish.image;
-        img.alt = product.name + ' in ' + finish.name;
+        img.src = activeImgSrc;
+        img.alt = product.name + ' for ' + getModelLabel(activeModelId) + ' in ' + finish.name;
       }
       const label = card.querySelector('[data-finish-label="' + productId + '"]');
       if (label) label.textContent = finish.name;
@@ -603,7 +640,7 @@
         name: product.name,
         price: product.price,
         finishName: finish.name,
-        image: finish.image,
+        image: getModelImage(finish, modelId),
         modelId: modelId,
         modelLabel: getModelLabel(modelId),
         qty: 1
@@ -910,7 +947,7 @@
       disposeActive3DViewer();
 
       const fin = product.finishes[selectedFinish] || product.finishes[0];
-      const angles = getFinishAngles(fin);
+      const angles = getModelAngles(fin, selectedModel);
       if (selectedAngle >= angles.length) selectedAngle = 0;
       const currentAngle = angles[selectedAngle];
 
@@ -1210,6 +1247,8 @@
           state.defaultModel = selectedModel;
           if (galleryMode === '3d') {
             update3DLiveDetails();
+          } else {
+            renderQuickViewContent();
           }
         });
       }

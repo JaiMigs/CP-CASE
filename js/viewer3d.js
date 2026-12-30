@@ -878,6 +878,16 @@ function createViewer(container, initialConfig) {
     animateCameraTo(CAMERA_PRESETS.default);
   }
 
+  function snapCamera(posArray) {
+    tween = null;
+    if (Array.isArray(posArray) && posArray.length === 3) {
+      camera.position.set(posArray[0], posArray[1], posArray[2]);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+  }
+
   // Responsive ResizeObserver
   const resizeObserver = new ResizeObserver(() => {
     if (disposed) return;
@@ -914,6 +924,7 @@ function createViewer(container, initialConfig) {
     update: loadCase,
     resetView,
     setPreset,
+    snapCamera,
     getCameraState: () => ({
       position: camera.position.toArray(),
       target: controls.target.toArray(),
