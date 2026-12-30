@@ -218,6 +218,16 @@
           </p>
         </div>
 
+        <div class="device-bar" role="region" aria-label="Select your phone model">
+          <div class="device-bar__head">
+            <span class="device-bar__label">Select your device</span>
+            <span class="device-bar__status" id="device-bar-status" aria-live="polite">Showing all compatible devices</span>
+          </div>
+          <div class="device-pills" id="device-pills" role="group" aria-label="Filter compatible cases by phone model">
+            <!-- Populated dynamically with verified counts by js/app.js -->
+          </div>
+        </div>
+
         <div class="catalog-toolbar" role="region" aria-label="Product filters and sorting">
           <div class="filter-tabs" id="filter-tabs" role="group" aria-label="Filter by collection">
             <button type="button" class="filter-tab" data-filter-collection="all" aria-pressed="true">All Styles</button>
@@ -229,6 +239,7 @@
 
           <div class="catalog-controls">
             <span class="catalog-count" id="catalog-count" aria-live="polite">8 cases</span>
+            <button type="button" class="catalog-clear-btn" id="catalog-clear-btn" hidden>Clear filters</button>
 
             <label class="sr-only" for="model-filter">Device model</label>
             <select id="model-filter" class="select-control" aria-label="Filter by device model">
@@ -647,6 +658,18 @@
               <line x1="18" y1="6" x2="6" y2="18"/>
             </svg>
           </button>
+        </div>
+
+        <div class="mobile-nav__device">
+          <label class="mobile-nav__device-label" for="mobile-model-select">Shop for your device</label>
+          <select id="mobile-model-select" class="select-control" style="width:100%;" aria-label="Select your phone model">
+            <option value="all">All Devices</option>
+            <option value="iphone-16-pro-max">iPhone 16 Pro Max</option>
+            <option value="iphone-16-pro">iPhone 16 Pro</option>
+            <option value="iphone-16">iPhone 16</option>
+            <option value="galaxy-s25-ultra">Galaxy S25 Ultra</option>
+            <option value="pixel-9-pro">Pixel 9 Pro</option>
+          </select>
         </div>
 
         <nav class="mobile-nav__links" aria-label="Mobile primary navigation">

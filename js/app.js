@@ -116,8 +116,12 @@
     productsGrid: document.getElementById('products-grid'),
     reviewsGrid: document.getElementById('reviews-grid'),
     filterTabs: document.getElementById('filter-tabs'),
+    devicePills: document.getElementById('device-pills'),
+    deviceBarStatus: document.getElementById('device-bar-status'),
+    catalogClearBtn: document.getElementById('catalog-clear-btn'),
     modelFilter: document.getElementById('model-filter'),
     headerModelSelect: document.getElementById('header-model-select'),
+    mobileModelSelect: document.getElementById('mobile-model-select'),
     sortSelect: document.getElementById('sort-select'),
     catalogCount: document.getElementById('catalog-count'),
 
@@ -252,11 +256,55 @@
   }
 
   /* ------------------------------------------------------------------------
+     Render Guided Device Selector Pills (with verified compatible counts)
+     ------------------------------------------------------------------------ */
+  function renderDevicePills() {
+    if (!dom.devicePills) return;
+    const allCount = DATA.PRODUCTS.length;
+    const pills = [
+      { id: 'all', label: 'All Devices', count: allCount }
+    ].concat(DATA.MODELS.map(function (m) {
+      const count = DATA.PRODUCTS.filter(function (p) {
+        return p.models.indexOf(m.id) !== -1;
+      }).length;
+      return { id: m.id, label: m.label, count: count };
+    }));
+
+    dom.devicePills.innerHTML = pills.map(function (pill) {
+      const pressed = state.model === pill.id ? 'true' : 'false';
+      return (
+        '<button type="button" class="device-pill" data-device-pill="' + pill.id + '" aria-pressed="' + pressed + '">' +
+          '<span>' + escapeHtml(pill.label) + '</span>' +
+          '<span class="device-pill__count">' + pill.count + '</span>' +
+        '</button>'
+      );
+    }).join('');
+
+    if (dom.deviceBarStatus) {
+      if (state.model === 'all') {
+        dom.deviceBarStatus.textContent = 'Showing all ' + allCount + ' cases across ' + DATA.MODELS.length + ' device models';
+      } else {
+        const compatCount = DATA.PRODUCTS.filter(function (p) {
+          return p.models.indexOf(state.model) !== -1;
+        }).length;
+        dom.deviceBarStatus.textContent = compatCount + ' cases compatible with ' + getModelLabel(state.model);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Render Product Card Markup (shared by Best Sellers & Shop Grid)
      ------------------------------------------------------------------------ */
   function buildProductCardHtml(product, idx, contextPrefix) {
     const finishIdx = state.selectedFinishes[product.id] || 0;
     const activeFinish = product.finishes[finishIdx] || product.finishes[0];
+
+    const hasSelectedDevice = state.model !== 'all';
+    const isCompatible = !hasSelectedDevice || product.models.indexOf(state.model) !== -1;
+    const targetModelId = hasSelectedDevice
+      ? (isCompatible ? state.model : product.models[0])
+      : (product.models.indexOf(state.defaultModel) !== -1 ? state.defaultModel : product.models[0]);
+    const targetModelLabel = getModelLabel(targetModelId);
 
     const swatchesHtml = product.finishes.map(function (fin, fIdx) {
       const checked = fIdx === finishIdx ? 'true' : 'false';
@@ -273,15 +321,32 @@
       ? '<span class="product-card__badge">' + escapeHtml(product.badge) + '</span>'
       : '';
 
+    const fitmentHtml = isCompatible
+      ? '<div class="product-card__fitment">' +
+          '<span><span class="product-card__fitment-dot" aria-hidden="true"></span>' +
+            (hasSelectedDevice ? 'Fits ' : 'Selected: ') + escapeHtml(targetModelLabel) +
+          '</span>' +
+        '</div>'
+      : '<div class="product-card__fitment product-card__fitment--unavailable">' +
+          '<span><span class="product-card__fitment-dot" aria-hidden="true"></span>Not made for ' + escapeHtml(getModelLabel(state.model)) + '</span>' +
+        '</div>';
+
+    const ctaHtml = isCompatible
+      ? '<button type="button" class="btn btn--primary btn--full btn--sm" data-add-to-cart="' + product.id + '">' +
+          'Add to Bag &middot; ' + formatCurrency(product.price) +
+        '</button>'
+      : '<button type="button" class="btn btn--secondary btn--full btn--sm" data-quickview="' + product.id + '">' +
+          'Inspect Compatible Models' +
+        '</button>';
+
     return (
       '<article class="product-card reveal" style="--stagger:' + (idx % 4) + '" data-product-card="' + product.id + '" data-context="' + contextPrefix + '">' +
         '<div class="product-card__media">' +
           badgeHtml +
-          '<span class="product-card__3d-tag" aria-hidden="true">360&deg;</span>' +
           '<button type="button" class="product-card__img-btn" data-quickview="' + product.id + '" aria-label="Inspect ' + escapeHtml(product.name) + ' in 3D and studio angles">' +
             '<img class="product-card__img" src="' + activeFinish.image + '" alt="' + escapeHtml(product.name + ' in ' + activeFinish.name) + '" width="600" height="800" loading="lazy">' +
           '</button>' +
-          '<button type="button" class="product-card__quick-view" data-quickview="' + product.id + '">3D &amp; Angles</button>' +
+          '<button type="button" class="product-card__quick-view" data-quickview="' + product.id + '" aria-label="Open 360 degree 3D viewer for ' + escapeHtml(product.name) + '">360&deg; 3D</button>' +
         '</div>' +
         '<span class="product-card__sku">' + escapeHtml(product.sku) + '</span>' +
         '<div class="product-card__header">' +
@@ -302,9 +367,8 @@
           '<span>' + escapeHtml(product.specs.dropRating) + ' drop</span>' +
           '<span>' + product.rating.toFixed(1) + ' (' + product.reviewCount + ')</span>' +
         '</div>' +
-        '<button type="button" class="btn btn--primary btn--full btn--sm" data-add-to-cart="' + product.id + '">' +
-          'Add to Bag &middot; ' + formatCurrency(product.price) +
-        '</button>' +
+        fitmentHtml +
+        ctaHtml +
       '</article>'
     );
   }
@@ -340,6 +404,7 @@
   }
 
   function renderFilterControls() {
+    renderDevicePills();
     if (dom.filterTabs) {
       const buttons = dom.filterTabs.querySelectorAll('[data-filter-collection]');
       buttons.forEach(function (btn) {
@@ -353,8 +418,14 @@
     if (dom.headerModelSelect) {
       dom.headerModelSelect.value = state.model;
     }
+    if (dom.mobileModelSelect) {
+      dom.mobileModelSelect.value = state.model;
+    }
     if (dom.sortSelect) {
       dom.sortSelect.value = state.sort;
+    }
+    if (dom.catalogClearBtn) {
+      dom.catalogClearBtn.hidden = (state.collection === 'all' && state.model === 'all');
     }
   }
 
@@ -542,6 +613,13 @@
     saveCart();
     renderCart();
 
+    if (dom.cartTrigger) {
+      dom.cartTrigger.classList.add('is-updated');
+      setTimeout(function () {
+        dom.cartTrigger.classList.remove('is-updated');
+      }, 750);
+    }
+
     if (triggerBtn) {
       const original = triggerBtn.textContent;
       triggerBtn.classList.add('btn--added');
@@ -553,7 +631,15 @@
     }
 
     if (!silentToast) {
-      showToast(product.name + ' (' + finish.name + ') added to bag.', true);
+      const totals = getCartTotals();
+      const remaining = Math.max(0, DATA.FREE_SHIPPING_THRESHOLD - totals.subtotal);
+      const shippingHint = remaining > 0
+        ? formatCurrency(remaining) + ' from complimentary shipping.'
+        : 'Complimentary shipping unlocked.';
+      showToast(
+        'Added ' + product.name + ' (' + finish.name + ', ' + getModelLabel(modelId) + '). ' + shippingHint,
+        true
+      );
     }
   }
 
@@ -615,8 +701,17 @@
       dom.cartItemsWrap.innerHTML =
         '<div class="cart-empty">' +
           '<p class="cart-empty__title">Your bag is empty</p>' +
-          '<p>Explore Aramid, Full-Grain Leather, Optic Clear, and Terra Rugged cases.</p>' +
+          '<p style="margin:0 0 var(--space-5);">Explore Aramid, Full-Grain Leather, Optic Clear, and Terra Rugged cases.</p>' +
+          '<button type="button" class="btn btn--primary" id="cart-empty-shop-btn">Explore Best Sellers</button>' +
         '</div>';
+      const emptyBtn = document.getElementById('cart-empty-shop-btn');
+      if (emptyBtn) {
+        emptyBtn.addEventListener('click', function () {
+          closeOverlay(dom.cartDrawer);
+          const targetSection = document.getElementById('bestsellers');
+          if (targetSection) targetSection.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
       if (dom.cartFooter) dom.cartFooter.hidden = true;
       return;
     }
@@ -658,6 +753,9 @@
       dom.shippingVal.textContent = totals.shipping === 0 ? 'Complimentary' : formatCurrency(totals.shipping);
     }
     if (dom.totalVal) dom.totalVal.textContent = formatCurrency(totals.total);
+    if (dom.checkoutBtn) {
+      dom.checkoutBtn.textContent = 'Proceed to Checkout \u00b7 ' + formatCurrency(totals.total);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -797,7 +895,7 @@
         });
       }
       const finishLabelEl = document.getElementById('qv-finish-label');
-      if (finishLabelEl) finishLabelEl.textContent = 'Finish: ' + fin.name;
+      if (finishLabelEl) finishLabelEl.textContent = '1. Select Finish: ' + fin.name;
       const barMetaEl = document.getElementById('gallery-bar-meta');
       if (barMetaEl) barMetaEl.textContent = '360° Interactive 3D · ' + fin.name;
       dom.quickViewBody.querySelectorAll('[data-qv-swatch]').forEach(function (btn) {
@@ -951,11 +1049,11 @@
             '</div>' +
             '<p class="quickview__desc">' + escapeHtml(product.longDesc) + '</p>' +
             '<div class="field">' +
-              '<span class="field__label" id="qv-finish-label">Finish: ' + escapeHtml(fin.name) + '</span>' +
+              '<span class="field__label" id="qv-finish-label">1. Select Finish: ' + escapeHtml(fin.name) + '</span>' +
               '<div class="swatch-group" role="radiogroup" aria-label="Finish selection">' + swatches + '</div>' +
             '</div>' +
             '<div class="field">' +
-              '<label class="field__label" for="qv-model-select">Device Model</label>' +
+              '<label class="field__label" for="qv-model-select">2. Select Device Model</label>' +
               '<select id="qv-model-select" class="select-control">' + modelOptions + '</select>' +
             '</div>' +
             '<div class="quickview__specs-grid">' +
@@ -1271,13 +1369,33 @@
       });
     }
 
-    // Device model filters (toolbar + header quick select synced)
+    // Device model filters (device pills + toolbar + header + mobile nav synced)
     function handleModelChange(val) {
       state.model = val;
       if (val !== 'all') state.defaultModel = val;
       syncFiltersToUrl();
       renderFilterControls();
+      renderBestSellers();
       renderProducts();
+    }
+
+    if (dom.devicePills) {
+      dom.devicePills.addEventListener('click', function (e) {
+        const pill = e.target.closest('[data-device-pill]');
+        if (!pill) return;
+        handleModelChange(pill.getAttribute('data-device-pill'));
+      });
+    }
+
+    if (dom.catalogClearBtn) {
+      dom.catalogClearBtn.addEventListener('click', function () {
+        state.collection = 'all';
+        state.model = 'all';
+        syncFiltersToUrl();
+        renderFilterControls();
+        renderBestSellers();
+        renderProducts();
+      });
     }
 
     if (dom.modelFilter) {
@@ -1289,6 +1407,15 @@
     if (dom.headerModelSelect) {
       dom.headerModelSelect.addEventListener('change', function () {
         handleModelChange(dom.headerModelSelect.value);
+        const shopEl = document.getElementById('shop');
+        if (shopEl) shopEl.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    if (dom.mobileModelSelect) {
+      dom.mobileModelSelect.addEventListener('change', function () {
+        handleModelChange(dom.mobileModelSelect.value);
+        closeOverlay(dom.mobileNav);
         const shopEl = document.getElementById('shop');
         if (shopEl) shopEl.scrollIntoView({ behavior: 'smooth' });
       });
