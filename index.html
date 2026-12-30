@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAF9F7">
+  <title>MyCase — Precision Phone Cases &amp; Everyday Carry</title>
+  <meta name="description" content="MyCase crafts precision-molded aramid fiber, full-grain leather, optical clear, and rugged smartphone cases with N52 MagSafe alignment and verified drop protection.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Announcement Bar -->
+  <div class="announcement">
+    <div class="announcement__inner">
+      <span>Complimentary express shipping on orders over $65</span>
+      <span aria-hidden="true">&middot;</span>
+      <span>Use code <strong class="announcement__code" translate="no">MYCASE10</strong> for 10% off your first order</span>
+    </div>
+  </div>
+
+  <!-- Sticky Site Header -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top" translate="no" aria-label="MyCase home">
+        <svg class="brand__mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="4" y="2" width="20" height="24" rx="5" stroke="currentColor" stroke-width="2.1"/>
+          <rect x="7.5" y="5.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="14" cy="17.5" r="2.2" fill="#A84A26"/>
+        </svg>
+        <span>MyCase</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <a class="nav-link" href="#collections">Collections</a>
+        <a class="nav-link" href="#bestsellers">Best Sellers</a>
+        <a class="nav-link" href="#shop">Shop All</a>
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="#reviews">Reviews</a>
+        <a class="nav-link" href="#contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="model-quick-select">
+          <label class="sr-only" for="header-model-select">Filter by device model</label>
+          <select id="header-model-select" class="select-control" aria-label="Filter catalog by device model">
+            <option value="all">All Devices</option>
+            <option value="iphone-16-pro-max">iPhone 16 Pro Max</option>
+            <option value="iphone-16-pro">iPhone 16 Pro</option>
+            <option value="iphone-16">iPhone 16</option>
+            <option value="galaxy-s25-ultra">Galaxy S25 Ultra</option>
+            <option value="pixel-9-pro">Pixel 9 Pro</option>
+          </select>
+        </div>
+
+        <button type="button" class="cart-trigger" id="cart-trigger" aria-label="Open shopping bag" aria-controls="cart-drawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8h12l-1 12H7L6 8z"/>
+            <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+          </svg>
+          <span>Bag</span>
+          <span class="cart-count" id="cart-count" data-empty="true">0</span>
+        </button>
+
+        <button type="button" class="menu-trigger" id="menu-trigger" aria-label="Open navigation menu" aria-controls="mobile-nav">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="hero__grid">
+          <div class="hero__content">
+            <h1 class="hero__title">Precision armor for daily carry.</h1>
+            <p class="hero__lead">
+              Architectural phone cases molded in 600D aramid fiber, full-grain European leather, and optical polycarbonate. Built to respect the geometry of your device while absorbing real-world concrete drops.
+            </p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#shop">Shop the Lineup</a>
+              <a class="btn btn--secondary" href="#collections">Explore Collections</a>
+            </div>
+            <div class="hero__meta" aria-label="Core engineering specifications">
+              <div class="hero__meta-item">
+                <span class="hero__meta-value">1.35 mm</span>
+                <span class="hero__meta-label">Thinnest profile</span>
+              </div>
+              <div class="hero__meta-item">
+                <span class="hero__meta-value">3.6 m</span>
+                <span class="hero__meta-label">Max drop rating</span>
+              </div>
+              <div class="hero__meta-item">
+                <span class="hero__meta-value">N52</span>
+                <span class="hero__meta-label">MagSafe ring</span>
+              </div>
+              <div class="hero__meta-item">
+                <span class="hero__meta-value">2-Year</span>
+                <span class="hero__meta-label">Warranty</span>
+              </div>
+            </div>
+          </div>
+
+          <figure style="margin:0;">
+            <div class="hero__media-wrap">
+              <img
+                class="hero__image"
+                src="assets/images/hero-flagship.jpg"
+                alt="MyCase Meridian Aramid black carbon-weave case and Atelier Saddle terracotta full-grain leather case resting on pale travertine stone"
+                width="1408"
+                height="768"
+                fetchpriority="high"
+              >
+            </div>
+            <figcaption class="hero__caption">
+              <span>Featured: Meridian Aramid 600D &amp; Atelier Leather Saddle</span>
+              <span class="mono">iPhone 16 &middot; Galaxy S25 &middot; Pixel 9</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collections Section -->
+    <section class="section section--band" id="collections">
+      <div class="container">
+        <div class="section-header section-header--split">
+          <div>
+            <h2 class="section-title">Four materials, four disciplines.</h2>
+          </div>
+          <p class="section-lead">
+            Every collection starts with a distinct material constraint: raw weave lightness, natural patina, optical clarity, or high-impact drop damping.
+          </p>
+        </div>
+
+        <div class="collections-grid" id="collections-grid" aria-label="Phone case collections">
+          <!-- Populated by js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Best Sellers Section -->
+    <section class="section" id="bestsellers">
+      <div class="container">
+        <div class="section-header section-header--split">
+          <div>
+            <h2 class="section-title">Best sellers.</h2>
+          </div>
+          <p class="section-lead">
+            Our four most carried shells across iPhone 16, Galaxy S25, and Pixel 9. Switch finishes inline or inspect full tolerances before adding to your bag.
+          </p>
+        </div>
+
+        <div class="bestsellers-grid" id="bestsellers-grid">
+          <!-- Populated by js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Product Showcase & Interactive Filters -->
+    <section class="section section--band" id="shop">
+      <div class="container">
+        <div class="section-header section-header--split">
+          <div>
+            <h2 class="section-title">Complete lineup.</h2>
+          </div>
+          <p class="section-lead">
+            Filter by material collection or phone model. Every case ships with flush N52 neodymium magnets and a raised sapphire-safe camera bezel.
+          </p>
+        </div>
+
+        <div class="catalog-toolbar" role="region" aria-label="Product filters and sorting">
+          <div class="filter-tabs" id="filter-tabs" role="group" aria-label="Filter by collection">
+            <button type="button" class="filter-tab" data-filter-collection="all" aria-pressed="true">All Styles</button>
+            <button type="button" class="filter-tab" data-filter-collection="minimal" aria-pressed="false">Minimal &amp; Aramid</button>
+            <button type="button" class="filter-tab" data-filter-collection="leather" aria-pressed="false">Full-Grain Leather</button>
+            <button type="button" class="filter-tab" data-filter-collection="clear" aria-pressed="false">Optic Clear</button>
+            <button type="button" class="filter-tab" data-filter-collection="rugged" aria-pressed="false">Terra Rugged</button>
+          </div>
+
+          <div class="catalog-controls">
+            <span class="catalog-count" id="catalog-count" aria-live="polite">8 cases</span>
+
+            <label class="sr-only" for="model-filter">Device model</label>
+            <select id="model-filter" class="select-control" aria-label="Filter by device model">
+              <option value="all">All Devices</option>
+              <option value="iphone-16-pro-max">iPhone 16 Pro Max</option>
+              <option value="iphone-16-pro">iPhone 16 Pro</option>
+              <option value="iphone-16">iPhone 16</option>
+              <option value="galaxy-s25-ultra">Galaxy S25 Ultra</option>
+              <option value="pixel-9-pro">Pixel 9 Pro</option>
+            </select>
+
+            <label class="sr-only" for="sort-select">Sort cases</label>
+            <select id="sort-select" class="select-control" aria-label="Sort products">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Highest Rated</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="products-grid" id="products-grid" aria-live="polite">
+          <!-- Populated by js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- About MyCase & Brand Benefits -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="about-grid">
+          <figure style="margin:0;" class="reveal">
+            <div class="about__media">
+              <img
+                class="about__img"
+                src="assets/images/craft-workshop.jpg"
+                alt="Raw MyCase materials on travertine: woven 600D aramid swatch, saddle terracotta leather hide, machined aluminum buttons, and N52 magnet ring"
+                width="1200"
+                height="900"
+                loading="lazy"
+              >
+            </div>
+            <figcaption class="about__caption">
+              Material study &middot; Portland Industrial Design Studio &middot; 600D Aramid, Aniline Hide, CNC 6061 Aluminum, N52 Magnet Array
+            </figcaption>
+          </figure>
+
+          <div class="about__story reveal" style="--stagger:1">
+            <h2 class="section-title">Designed like hardware, not packaging.</h2>
+            <p class="about__copy">
+              Founded in Portland in 2021, MyCase started with a straightforward frustration: protective phone cases felt bloated and disposable, while thin cases cracked on their first drop. We machine our own button tolerances, source certified European hides and 600D aramid weave directly from mills, and drop-test every mold across 26 orientations onto brushed concrete.
+            </p>
+
+            <div class="benefits-list">
+              <div class="benefit-row">
+                <span class="benefit-row__spec">0.05 mm fit</span>
+                <div>
+                  <h3 class="benefit-row__title">CNC-machined tactile buttons</h3>
+                  <p class="benefit-row__desc">Independent anodized aluminum button caps actuate with crisp mechanical travel instead of soft rubber resistance.</p>
+                </div>
+              </div>
+
+              <div class="benefit-row">
+                <span class="benefit-row__spec">1,280 g pull</span>
+                <div>
+                  <h3 class="benefit-row__title">Flush N52 MagSafe array</h3>
+                  <p class="benefit-row__desc">Precision-embedded neodymium magnets lock securely to car mounts, desk stands, and wallets without adding backplate bulge.</p>
+                </div>
+              </div>
+
+              <div class="benefit-row">
+                <span class="benefit-row__spec">MIL-STD-810H</span>
+                <div>
+                  <h3 class="benefit-row__title">Verified drop architecture</h3>
+                  <p class="benefit-row__desc">Raised 1.1 mm screen perimeter and internal corner air-channels disperse impact energy before it reaches glass or titanium rails.</p>
+                </div>
+              </div>
+
+              <div class="benefit-row">
+                <span class="benefit-row__spec">24 months</span>
+                <div>
+                  <h3 class="benefit-row__title">Two-year replacement warranty</h3>
+                  <p class="benefit-row__desc">If a clear shell yellows, a magnet shifts, or stitching loosens within two years, we replace it directly with free shipping.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customer Reviews -->
+    <section class="section section--band" id="reviews">
+      <div class="container">
+        <div class="section-header section-header--split">
+          <div>
+            <h2 class="section-title">Carried every day.</h2>
+          </div>
+          <div class="reviews-summary">
+            <span class="reviews-score">4.87 / 5</span>
+            <span class="reviews-count">Average across 2,155 verified device orders</span>
+          </div>
+        </div>
+
+        <div class="reviews-grid" id="reviews-grid">
+          <!-- Populated by js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="contact-grid">
+          <div>
+            <h2 class="section-title">Talk to the studio.</h2>
+            <p class="section-lead" style="margin-top:var(--space-3);">
+              Questions about device fitment, MagSafe compatibility, warranty replacements, or retail wholesale? Reach our Portland support team directly.
+            </p>
+
+            <div class="contact-details">
+              <div>
+                <span class="contact-item__label">Customer Support</span>
+                <span class="contact-item__value"><a href="mailto:support@mycase.studio">support@mycase.studio</a></span>
+              </div>
+              <div>
+                <span class="contact-item__label">Wholesale &amp; Press</span>
+                <span class="contact-item__value"><a href="mailto:studio@mycase.studio">studio@mycase.studio</a></span>
+              </div>
+              <div>
+                <span class="contact-item__label">Flagship Studio</span>
+                <span class="contact-item__value">418 NW 11th Ave, Suite 204, Portland, OR 97209</span>
+              </div>
+              <div>
+                <span class="contact-item__label">Hours</span>
+                <span class="contact-item__value mono">Mon &ndash; Fri, 09:00 &ndash; 18:00 PT</span>
+              </div>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="field" data-invalid="false">
+              <label class="field__label" for="contact-name">Full name</label>
+              <input class="field__input" id="contact-name" name="name" type="text" autocomplete="name" placeholder="Jordan Ellis…" required>
+              <span class="field__error">Enter your name (at least 2 characters).</span>
+            </div>
+
+            <div class="field" data-invalid="false">
+              <label class="field__label" for="contact-email">Email address</label>
+              <input class="field__input" id="contact-email" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="jordan@example.com…" required>
+              <span class="field__error">Enter a valid email address so we can reply.</span>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="contact-topic">Topic</label>
+              <select class="select-control" id="contact-topic" name="topic">
+                <option value="fitment">Device fitment &amp; sizing</option>
+                <option value="order">Order status or shipping</option>
+                <option value="warranty">2-year warranty replacement</option>
+                <option value="wholesale">Retail &amp; corporate orders</option>
+              </select>
+            </div>
+
+            <div class="field" data-invalid="false">
+              <label class="field__label" for="contact-message">Message</label>
+              <textarea class="field__textarea" id="contact-message" name="message" placeholder="Tell us your phone model or order number…" required></textarea>
+              <span class="field__error">Add a short message (at least 8 characters).</span>
+            </div>
+
+            <button type="submit" class="btn btn--primary">Send Message</button>
+            <div class="form-status" id="contact-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="#top" translate="no">
+            <svg class="brand__mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="4" y="2" width="20" height="24" rx="5" stroke="currentColor" stroke-width="2.1"/>
+              <rect x="7.5" y="5.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="14" cy="17.5" r="2.2" fill="#C9643D"/>
+            </svg>
+            <span>MyCase</span>
+          </a>
+          <p class="footer-desc">
+            Industrial phone cases engineered in Portland, Oregon. Built for longevity, clean hand-feel, and dependable everyday protection.
+          </p>
+
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <label class="sr-only" for="newsletter-email">Email for new release dispatches</label>
+            <div class="newsletter-form__row">
+              <input
+                class="newsletter-input"
+                id="newsletter-email"
+                type="email"
+                autocomplete="email"
+                spellcheck="false"
+                placeholder="Email for release notes…"
+                required
+              >
+              <button type="submit" class="newsletter-btn">Join</button>
+            </div>
+            <p class="newsletter-note" id="newsletter-note" aria-live="polite">New device launches and limited leather runs only. Unsubscribe anytime.</p>
+          </form>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Shop</h3>
+          <ul class="footer-links">
+            <li><a href="#shop" data-collection-jump="minimal">Minimal &amp; Aramid</a></li>
+            <li><a href="#shop" data-collection-jump="leather">Full-Grain Leather</a></li>
+            <li><a href="#shop" data-collection-jump="clear">Optic Clear</a></li>
+            <li><a href="#shop" data-collection-jump="rugged">Terra Rugged</a></li>
+            <li><a href="#bestsellers">Best Sellers</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Company</h3>
+          <ul class="footer-links">
+            <li><a href="#about">Our Studio</a></li>
+            <li><a href="#about">Drop Testing Standards</a></li>
+            <li><a href="#reviews">Verified Reviews</a></li>
+            <li><a href="#contact">Wholesale Inquiries</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Support</h3>
+          <ul class="footer-links">
+            <li><a href="#contact">Contact Support</a></li>
+            <li><a href="#about">2-Year Warranty</a></li>
+            <li><a href="#contact">Shipping &amp; Returns</a></li>
+            <li><a href="mailto:support@mycase.studio">support@mycase.studio</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 MyCase Studio LLC. All rights reserved.</span>
+        <span class="mono">Portland, OR &middot; 45.5231&deg; N, 122.6765&deg; W</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav" id="mobile-nav" data-open="false" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+    <div class="mobile-nav__backdrop" id="mobile-nav-backdrop"></div>
+    <div class="mobile-nav__panel">
+      <div>
+        <div class="mobile-nav__top">
+          <span class="brand" translate="no">MyCase</span>
+          <button type="button" class="icon-btn" id="mobile-nav-close" aria-label="Close navigation menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="6" y1="6" x2="18" y2="18"/>
+              <line x1="18" y1="6" x2="6" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="mobile-nav__links" aria-label="Mobile primary navigation">
+          <a class="mobile-nav__link" href="#collections">Collections <span aria-hidden="true">&#8594;</span></a>
+          <a class="mobile-nav__link" href="#bestsellers">Best Sellers <span aria-hidden="true">&#8594;</span></a>
+          <a class="mobile-nav__link" href="#shop">Shop All <span aria-hidden="true">&#8594;</span></a>
+          <a class="mobile-nav__link" href="#about">About MyCase <span aria-hidden="true">&#8594;</span></a>
+          <a class="mobile-nav__link" href="#reviews">Reviews <span aria-hidden="true">&#8594;</span></a>
+          <a class="mobile-nav__link" href="#contact">Contact <span aria-hidden="true">&#8594;</span></a>
+        </nav>
+      </div>
+
+      <div class="mobile-nav__footer">
+        <p style="margin:0 0 0.25rem;font-weight:500;color:var(--color-ink);">Portland Support Desk</p>
+        <p style="margin:0;">support@mycase.studio</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shopping Bag Drawer -->
+  <div class="drawer" id="cart-drawer" data-open="false" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+    <div class="drawer__backdrop" id="cart-backdrop"></div>
+    <div class="drawer__panel">
+      <div class="drawer__header">
+        <h2 class="drawer__title" id="cart-drawer-title">Shopping Bag</h2>
+        <button type="button" class="icon-btn" id="cart-close" aria-label="Close shopping bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="shipping-meter">
+        <p class="shipping-meter__text" id="shipping-text">Complimentary express shipping on orders over $65.00.</p>
+        <div class="shipping-meter__track" aria-hidden="true">
+          <div class="shipping-meter__fill" id="shipping-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="drawer__body" id="cart-items-wrap">
+        <!-- Populated by js/app.js -->
+      </div>
+
+      <div class="drawer__footer" id="cart-footer" hidden>
+        <form class="promo-form" id="promo-form" novalidate>
+          <label class="sr-only" for="promo-input">Promo code</label>
+          <input class="promo-input" id="promo-input" type="text" placeholder="Promo code (MYCASE10)…" autocomplete="off" spellcheck="false">
+          <button type="submit" class="btn btn--secondary btn--sm">Apply</button>
+        </form>
+        <p class="promo-feedback" id="promo-feedback" aria-live="polite"></p>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span class="price" id="subtotal-val">$0.00</span>
+        </div>
+        <div class="summary-row" id="discount-row" hidden>
+          <span>Discount</span>
+          <span class="price" id="discount-val">-$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Express Shipping</span>
+          <span class="price" id="shipping-val">Complimentary</span>
+        </div>
+        <div class="summary-row summary-row--total">
+          <span>Total</span>
+          <span class="price" id="total-val">$0.00</span>
+        </div>
+
+        <button type="button" class="btn btn--primary btn--full" id="checkout-btn">Proceed to Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Quick View Modal -->
+  <div class="modal" id="quickview-modal" data-open="false" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="quickview-title">
+    <div class="modal__backdrop" id="quickview-backdrop"></div>
+    <div class="modal__dialog">
+      <button type="button" class="icon-btn modal__close" id="quickview-close" aria-label="Close product details">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
+      <div id="quickview-content"></div>
+    </div>
+  </div>
+
+  <!-- Order Confirmation Modal -->
+  <div class="modal" id="checkout-modal" data-open="false" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
+    <div class="modal__backdrop" id="checkout-backdrop"></div>
+    <div class="modal__dialog checkout-dialog">
+      <button type="button" class="icon-btn modal__close" id="checkout-close" aria-label="Close order confirmation">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
+      <p class="mono" style="margin:0 0 0.5rem;font-size:var(--text-xs);color:var(--color-success);text-transform:uppercase;letter-spacing:0.05em;">Order Confirmed</p>
+      <h2 id="checkout-modal-title" style="margin:0 0 0.75rem;font-size:var(--text-xl);letter-spacing:-0.02em;">Thank you for your order.</h2>
+      <p style="margin:0 0 0.5rem;font-size:var(--text-sm);color:var(--color-ink-secondary);">Reference: <strong class="mono" id="checkout-order-number">MC-000000</strong></p>
+      <p id="checkout-summary-text" style="margin:0 0 1.5rem;font-size:var(--text-sm);line-height:var(--leading-relaxed);color:var(--color-ink-secondary);"></p>
+      <button type="button" class="btn btn--primary btn--full" id="checkout-done-btn">Continue Exploring</button>
+    </div>
+  </div>
+
+  <!-- Polite Toast Feedback -->
+  <div class="toast" id="toast" data-visible="false" role="status" aria-live="polite">
+    <span id="toast-text"></span>
+    <button type="button" class="toast__action" id="toast-action">View Bag</button>
+  </div>
+
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

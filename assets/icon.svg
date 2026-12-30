@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#d97706"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">WT</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none">
+  <rect width="28" height="28" rx="6" fill="#FAF9F7"/>
+  <rect x="6" y="3.5" width="16" height="21" rx="4" stroke="#151514" stroke-width="1.9"/>
+  <rect x="8.8" y="6.3" width="5.8" height="5.8" rx="1.6" stroke="#151514" stroke-width="1.6"/>
+  <circle cx="14" cy="17.2" r="2" fill="#A84A26"/>
 </svg>

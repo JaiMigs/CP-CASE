@@ -1,0 +1,94 @@
+/* ==========================================================================
+   MyCase Design System Tokens
+   Direction: Swiss-industrial hardware minimalism meets flagship retail.
+   Palette: Architectural off-white canvas, honed warm stone studio plinths,
+   obsidian ink, and a single anodized saddle-terracotta accent.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --color-canvas: #FAF9F7;
+  --color-surface: #FFFFFF;
+  --color-plinth: #EFEEEB;
+  --color-band: #F3F2EE;
+  --color-ink-surface: #151514;
+
+  /* Borders */
+  --color-border: #E4E2DC;
+  --color-border-strong: #C8C5BC;
+  --color-border-dark: rgba(255, 255, 255, 0.14);
+
+  /* Ink / Text (verified >= 4.5:1 on light surfaces) */
+  --color-ink: #151514;
+  --color-ink-secondary: #575651;
+  --color-ink-muted: #6C6B65;
+  --color-ink-inverse: #F7F6F3;
+  --color-ink-inverse-muted: #B8B6AE;
+
+  /* Brand Hardware Accent (Anodized Terracotta / Saddle) */
+  --color-accent: #A84A26;
+  --color-accent-hover: #8C3B1C;
+  --color-accent-soft: #F5EAE4;
+
+  /* Semantic Palette (derived from neutral + mineral hues) */
+  --color-success: #2A5B3E;
+  --color-success-soft: #EAF2ED;
+  --color-warning: #8A5312;
+  --color-warning-soft: #F9F1E4;
+  --color-error: #9B2C2C;
+  --color-error-soft: #FBECEC;
+
+  /* Typography */
+  --font-sans: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;      /* 12px - short uppercase labels & technical metadata only */
+  --text-sm: 0.875rem;     /* 14px - compact UI controls & captions */
+  --text-base: 1rem;       /* 16px - primary body copy */
+  --text-md: 1.125rem;     /* 18px - lead copy & card headings */
+  --text-lg: 1.375rem;     /* 22px - sub-section titles */
+  --text-xl: 1.875rem;     /* 30px - editorial blocks */
+  --text-2xl: clamp(2rem, 3.4vw, 2.85rem);      /* section display */
+  --text-hero: clamp(2.65rem, 5.4vw, 4.5rem);   /* hero centerpiece */
+
+  /* Line Heights */
+  --leading-tight: 1.04;
+  --leading-snug: 1.22;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+
+  /* Spacing Scale (intentional jumps for clear Gestalt grouping) */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.5rem;    /* 24px */
+  --space-6: 2rem;      /* 32px */
+  --space-8: 3rem;      /* 48px */
+  --space-10: 4.5rem;   /* 72px */
+  --space-12: 6.5rem;   /* 104px */
+  --space-14: 8rem;     /* 128px */
+
+  /* Concentric Radius Scale */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-full: 9999px;
+
+  /* Elevation (strictly neutral, restrained, layered) */
+  --shadow-subtle: 0 1px 2px rgba(21, 21, 20, 0.04), 0 4px 12px rgba(21, 21, 20, 0.04);
+  --shadow-drawer: -1px 0 0 rgba(21, 21, 20, 0.06), -12px 0 36px rgba(21, 21, 20, 0.12);
+  --shadow-modal: 0 1px 2px rgba(21, 21, 20, 0.06), 0 20px 48px rgba(21, 21, 20, 0.16);
+
+  /* Layout */
+  --container-max: 1320px;
+  --container-pad: clamp(1rem, 3vw, 2.5rem);
+  --nav-height: 72px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-reveal: 560ms;
+}
