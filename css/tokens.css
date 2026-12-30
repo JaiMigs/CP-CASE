@@ -1,10 +1,11 @@
 /* ==========================================================================
-   MyCase Design System Tokens — Phase 2 Visual Identity
+   MyCase Design System Tokens — Accessible Editorial Typography & Contrast
    Direction: Modern Industrial Luxury x Refined Editorial Product Design.
-   Palette: Warm Ivory, Paper Ivory, Muted Stone, Graphite Black,
-   dual-weight architectural hairlines, and Oxidized Sienna accent.
-   Typography: Newsreader (Editorial Display) + Archivo (UI/Body) +
-   IBM Plex Mono (Technical Specifications & Tabular Data).
+   Contrast Verified (WCAG 2.1):
+   - Primary ink on Ivory (#F6F3EC): 17.1:1 (AAA)
+   - Secondary ink (#3B3935) on Stone (#E8E3D9): 9.1:1 (AAA)
+   - Muted technical ink (#524F49) on Stone (#E8E3D9): 6.4:1 (AA+)
+   - Dark-band inverse secondary (#D2CDC2) on Graphite (#111110): 12.1:1 (AAA)
    ========================================================================== */
 
 :root {
@@ -20,31 +21,31 @@
   --color-ink-surface: #111110;
 
   /* Structural Hairlines & Borders */
-  --color-border: #DBD4C7;
-  --color-border-strong: #B8B0A0;
-  --color-rule: #141413;
-  --color-border-dark: rgba(246, 243, 236, 0.14);
-  --color-border-dark-strong: rgba(246, 243, 236, 0.34);
+  --color-border: #D8D1C3;
+  --color-border-strong: #B3AA9A;
+  --color-rule: #121211;
+  --color-border-dark: rgba(246, 243, 236, 0.16);
+  --color-border-dark-strong: rgba(246, 243, 236, 0.36);
 
-  /* Ink / Text (verified >= 4.5:1 on light & >= 7:1 on graphite dark) */
-  --color-ink: #141413;
-  --color-ink-secondary: #4D4B46;
-  --color-ink-muted: #64615A;
+  /* Ink / Text (High-Readability WCAG AA+/AAA) */
+  --color-ink: #121211;
+  --color-ink-secondary: #3B3935;
+  --color-ink-muted: #524F49;
   --color-ink-inverse: #F6F3EC;
-  --color-ink-inverse-muted: #C2BDB2;
+  --color-ink-inverse-muted: #D2CDC2;
 
-  /* Restrained Brand Accent (Oxidized Sienna / Anodized Copper) */
-  --color-accent: #9E4422;
-  --color-accent-hover: #813519;
-  --color-accent-dark: #D97248;
+  /* Restrained Brand Accent (Oxidized Sienna) */
+  --color-accent: #963E1E;
+  --color-accent-hover: #7B3116;
+  --color-accent-dark: #E27D54;
   --color-accent-soft: #F2E4DC;
 
   /* Semantic Palette */
-  --color-success: #2A5B3E;
+  --color-success: #245437;
   --color-success-soft: #E8F1EB;
-  --color-warning: #8A5312;
+  --color-warning: #824D0F;
   --color-warning-soft: #F8EFE0;
-  --color-error: #9B2C2C;
+  --color-error: #962626;
   --color-error-soft: #FBEAEA;
 
   /* Typography — Three-Voice Editorial Industrial Stack */
@@ -52,21 +53,22 @@
   --font-sans: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Editorial Type Scale (deliberate display-to-body contrast) */
-  --text-xs: 0.75rem;      /* 12px - technical metadata, coordinates, SKUs */
-  --text-sm: 0.875rem;     /* 14px - compact UI controls & captions */
-  --text-base: 1rem;       /* 16px - primary body copy */
-  --text-md: 1.125rem;     /* 18px - lead copy & card headings */
-  --text-lg: 1.45rem;      /* 23px - editorial sub-titles */
-  --text-xl: 2.05rem;      /* 33px - modal & featured display titles */
-  --text-2xl: clamp(2.25rem, 4.1vw, 3.5rem);    /* editorial section display */
-  --text-hero: clamp(3rem, 6.2vw, 5.25rem);     /* flagship hero centerpiece */
+  /* Consistent Accessible Type Scale (floor 13px for mono micro-tags, 15px UI/nav, 17px body) */
+  --text-micro: 0.8125rem; /* 13px - compact mono tags, SKUs, section rail indices */
+  --text-xs: 0.875rem;     /* 14px - technical specs, captions, fine metadata */
+  --text-sm: 0.9375rem;    /* 15px - navigation links, buttons, filter tabs, labels */
+  --text-base: 1.0625rem;  /* 17px - primary body copy & descriptions */
+  --text-md: 1.1875rem;    /* 19px - lead paragraphs, card headings, key spec values */
+  --text-lg: 1.5rem;       /* 24px - collection titles, review headlines */
+  --text-xl: 2.125rem;     /* 34px - modal display titles & review score */
+  --text-2xl: clamp(2.35rem, 4.1vw, 3.55rem);   /* editorial section display */
+  --text-hero: clamp(2.65rem, 5.1vw, 4.75rem);  /* flagship hero centerpiece */
 
   /* Line Heights */
   --leading-tight: 1.02;
-  --leading-snug: 1.16;
-  --leading-normal: 1.55;
-  --leading-relaxed: 1.66;
+  --leading-snug: 1.2;
+  --leading-normal: 1.58;
+  --leading-relaxed: 1.68;
 
   /* Spacing Scale (generous editorial whitespace cadence) */
   --space-1: 0.25rem;   /* 4px */
@@ -94,7 +96,7 @@
   /* Layout */
   --container-max: 1340px;
   --container-pad: clamp(1rem, 3.2vw, 2.75rem);
-  --nav-height: 74px;
+  --nav-height: 76px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
