@@ -1129,6 +1129,43 @@
   }
 
   /* ------------------------------------------------------------------------
+     Sticky Header Scroll State & Active Nav Section Tracking
+     ------------------------------------------------------------------------ */
+  function initHeaderAndNavTracking() {
+    const header = document.querySelector('.site-header');
+    if (header) {
+      const syncScrolled = function () {
+        header.classList.toggle('is-scrolled', window.scrollY > 18);
+      };
+      syncScrolled();
+      window.addEventListener('scroll', syncScrolled, { passive: true });
+    }
+
+    const navLinks = Array.from(document.querySelectorAll('.nav-desktop .nav-link[href^="#"]'));
+    if (!navLinks.length || !('IntersectionObserver' in window)) return;
+
+    const sections = navLinks
+      .map(function (link) {
+        const id = link.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        return el ? { id: id, el: el, link: link } : null;
+      })
+      .filter(Boolean);
+
+    const navObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        const activeId = entry.target.id;
+        sections.forEach(function (item) {
+          item.link.setAttribute('aria-current', item.id === activeId ? 'true' : 'false');
+        });
+      });
+    }, { rootMargin: '-28% 0px -58% 0px', threshold: 0 });
+
+    sections.forEach(function (item) { navObserver.observe(item.el); });
+  }
+
+  /* ------------------------------------------------------------------------
      Scroll Reveal Observer
      ------------------------------------------------------------------------ */
   let revealObserver = null;
@@ -1447,5 +1484,6 @@
   renderReviews();
   renderCart();
   bindEvents();
+  initHeaderAndNavTracking();
   observeReveals();
 })();
