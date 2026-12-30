@@ -111,6 +111,7 @@
   // DOM References
   const dom = {
     collectionsGrid: document.getElementById('collections-grid'),
+    specMatrixTable: document.getElementById('spec-matrix-table'),
     bestsellersGrid: document.getElementById('bestsellers-grid'),
     productsGrid: document.getElementById('products-grid'),
     reviewsGrid: document.getElementById('reviews-grid'),
@@ -391,6 +392,59 @@
     }).join('');
 
     observeReveals();
+  }
+
+  /* ------------------------------------------------------------------------
+     Render Verified Lineup Specification Comparison Table
+     ------------------------------------------------------------------------ */
+  function renderSpecMatrix() {
+    if (!dom.specMatrixTable) return;
+    const rows = DATA.COLLECTIONS.map(function (col) {
+      const items = DATA.PRODUCTS.filter(function (p) { return p.collection === col.id; });
+      if (!items.length) return '';
+
+      const thicknesses = items.map(function (p) { return p.specs.thickness; });
+      const uniqueThick = thicknesses.filter(function (v, i) { return thicknesses.indexOf(v) === i; });
+      const thickLabel = uniqueThick.length > 1
+        ? uniqueThick[0] + ' \u2013 ' + uniqueThick[uniqueThick.length - 1]
+        : uniqueThick[0];
+
+      const weights = items.map(function (p) { return p.specs.weight; });
+      const uniqueWeights = weights.filter(function (v, i) { return weights.indexOf(v) === i; });
+      const weightLabel = uniqueWeights.length > 1
+        ? uniqueWeights[0] + ' \u2013 ' + uniqueWeights[uniqueWeights.length - 1]
+        : uniqueWeights[0];
+
+      const dropLabel = items[0].specs.dropRating;
+      const magsafeLabel = items[0].specs.magsafe;
+      const minPrice = Math.min.apply(null, items.map(function (p) { return p.price; }));
+
+      return (
+        '<tr>' +
+          '<td><button type="button" class="spec-matrix__col-btn" data-collection-jump="' + col.id + '">' + escapeHtml(col.name) + '</button></td>' +
+          '<td>' + escapeHtml(thickLabel) + '</td>' +
+          '<td>' + escapeHtml(dropLabel) + '</td>' +
+          '<td>' + escapeHtml(weightLabel) + '</td>' +
+          '<td>' + escapeHtml(magsafeLabel) + '</td>' +
+          '<td>2-Year</td>' +
+          '<td class="spec-matrix__price">From ' + formatCurrency(minPrice).replace('.00', '') + '</td>' +
+        '</tr>'
+      );
+    }).join('');
+
+    dom.specMatrixTable.innerHTML =
+      '<thead>' +
+        '<tr>' +
+          '<th scope="col">Collection</th>' +
+          '<th scope="col">Wall Profile</th>' +
+          '<th scope="col">Drop Rating</th>' +
+          '<th scope="col">Mass</th>' +
+          '<th scope="col">MagSafe Pull</th>' +
+          '<th scope="col">Warranty</th>' +
+          '<th scope="col">Starting Price</th>' +
+        '</tr>' +
+      '</thead>' +
+      '<tbody>' + rows + '</tbody>';
   }
 
   /* ------------------------------------------------------------------------
@@ -677,7 +731,7 @@
     ];
   }
 
-  function openQuickView(productId) {
+  function openQuickView(productId, initial3DPreset) {
     const product = DATA.PRODUCTS.find(function (p) { return p.id === productId; });
     if (!product || !dom.quickViewModal || !dom.quickViewBody) return;
 
@@ -687,7 +741,7 @@
     let selectedFinish = state.selectedFinishes[productId] || 0;
     let selectedAngle = 0;
     let galleryMode = '3d'; // '3d' (interactive 360° Three.js) | 'all' (flex angles) | 'single' (2D zoom)
-    let activePreset = 'default';
+    let activePreset = initial3DPreset || 'default';
     let isZoomed = false;
     let selectedModel = state.model !== 'all' && product.models.indexOf(state.model) !== -1
       ? state.model
@@ -717,6 +771,9 @@
         disposeActive3DViewer();
         active3DViewer = api.create(host, config);
         window.__mycase3d = active3DViewer;
+        if (activePreset && activePreset !== 'default') {
+          active3DViewer.setPreset(activePreset);
+        }
         return true;
       }
 
@@ -906,6 +963,11 @@
               '<div><span class="spec-cell__label">Drop Protection</span><span class="spec-cell__value">' + escapeHtml(product.specs.dropRating) + '</span></div>' +
               '<div><span class="spec-cell__label">Mass</span><span class="spec-cell__value">' + escapeHtml(product.specs.weight) + '</span></div>' +
               '<div><span class="spec-cell__label">Magnetic Hold</span><span class="spec-cell__value">' + escapeHtml(product.specs.magsafe) + '</span></div>' +
+            '</div>' +
+            '<div class="quickview__guarantees" aria-label="Included coverage">' +
+              '<span class="quickview__guarantee-item"><span class="quickview__guarantee-dot" aria-hidden="true"></span>Flush N52 MagSafe</span>' +
+              '<span class="quickview__guarantee-item"><span class="quickview__guarantee-dot" aria-hidden="true"></span>2-Year Warranty</span>' +
+              '<span class="quickview__guarantee-item"><span class="quickview__guarantee-dot" aria-hidden="true"></span>Free Shipping $65+</span>' +
             '</div>' +
             '<button type="button" class="btn btn--primary btn--full" id="qv-add-btn">Add to Bag &middot; ' + formatCurrency(product.price) + '</button>' +
           '</div>' +
@@ -1125,10 +1187,13 @@
         return;
       }
 
-      // Quick view
+      // Quick view (with optional initial 3D angle preset)
       const qvTrigger = target.closest('[data-quickview]');
       if (qvTrigger) {
-        openQuickView(qvTrigger.getAttribute('data-quickview'));
+        openQuickView(
+          qvTrigger.getAttribute('data-quickview'),
+          qvTrigger.getAttribute('data-quickview-preset') || 'default'
+        );
         return;
       }
 
@@ -1375,6 +1440,7 @@
   // Boot
   readFiltersFromUrl();
   renderCollections();
+  renderSpecMatrix();
   renderBestSellers();
   renderFilterControls();
   renderProducts();
