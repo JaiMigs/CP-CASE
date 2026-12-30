@@ -484,7 +484,7 @@ a {
   transition: border-color var(--duration-fast) var(--ease-out);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) and (pointer: fine) {
   .select-control {
     min-height: 40px;
     font-size: var(--text-sm);
@@ -3003,7 +3003,7 @@ a {
   text-transform: uppercase;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) and (pointer: fine) {
   .promo-input {
     min-height: 40px;
     font-size: var(--text-sm);
