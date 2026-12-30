@@ -120,6 +120,7 @@ window.MYCASE_DATA = (function () {
         magsafe: 'N52 Array (1,280 g)'
       },
       models: ['iphone-16-pro-max', 'iphone-16-pro', 'iphone-16', 'galaxy-s25-ultra', 'pixel-9-pro'],
+      defaultDisplayModel: 'iphone-16-pro',
       finishes: [
         { name: 'Obsidian Weave', hex: '#1E1E1D', image: 'assets/images/case-aramid-obsidian.jpg', angles: FINISH_ANGLES['aramid-obsidian'] },
         { name: 'Sandstone Matte', hex: '#D3C9BC', image: 'assets/images/case-silicone-sand.jpg', angles: FINISH_ANGLES['silicone-sand'] }
@@ -145,6 +146,7 @@ window.MYCASE_DATA = (function () {
         magsafe: 'N52 Array (1,220 g)'
       },
       models: ['iphone-16-pro-max', 'iphone-16-pro', 'iphone-16', 'galaxy-s25-ultra'],
+      defaultDisplayModel: 'iphone-16-pro-max',
       finishes: [
         { name: 'Saddle Terracotta', hex: '#9E4B28', image: 'assets/images/case-leather-saddle.jpg', angles: FINISH_ANGLES['leather-saddle'] },
         { name: 'Obsidian Grain', hex: '#201F1E', image: 'assets/images/case-leather-obsidian.jpg', angles: FINISH_ANGLES['leather-obsidian'] }
@@ -170,6 +172,7 @@ window.MYCASE_DATA = (function () {
         magsafe: 'N52 Array (1,310 g)'
       },
       models: ['iphone-16-pro-max', 'iphone-16-pro', 'iphone-16', 'galaxy-s25-ultra', 'pixel-9-pro'],
+      defaultDisplayModel: 'pixel-9-pro',
       finishes: [
         { name: 'Crystal Clear', hex: '#E8EAEB', image: 'assets/images/case-clear-crystal.jpg', angles: FINISH_ANGLES['clear-crystal'] },
         { name: 'Frosted Smoke', hex: '#696C70', image: 'assets/images/case-clear-frosted.jpg', angles: FINISH_ANGLES['clear-frosted'] }
@@ -195,6 +198,7 @@ window.MYCASE_DATA = (function () {
         magsafe: 'N52 Array (1,340 g)'
       },
       models: ['iphone-16-pro-max', 'iphone-16-pro', 'iphone-16', 'galaxy-s25-ultra', 'pixel-9-pro'],
+      defaultDisplayModel: 'galaxy-s25-ultra',
       finishes: [
         { name: 'Graphite / Sienna', hex: '#2D2E30', image: 'assets/images/case-rugged-graphite.jpg', angles: FINISH_ANGLES['rugged-graphite'] },
         { name: 'Mineral Sage', hex: '#5D6A59', image: 'assets/images/case-rugged-sage.jpg', angles: FINISH_ANGLES['rugged-sage'] }
@@ -220,6 +224,7 @@ window.MYCASE_DATA = (function () {
         magsafe: 'N52 Array (1,220 g)'
       },
       models: ['iphone-16-pro-max', 'iphone-16-pro', 'iphone-16', 'galaxy-s25-ultra'],
+      defaultDisplayModel: 'galaxy-s25-ultra',
       finishes: [
         { name: 'Obsidian Grain', hex: '#201F1E', image: 'assets/images/case-leather-obsidian.jpg', angles: FINISH_ANGLES['leather-obsidian'] },
         { name: 'Saddle Terracotta', hex: '#9E4B28', image: 'assets/images/case-leather-saddle.jpg', angles: FINISH_ANGLES['leather-saddle'] }
@@ -245,6 +250,7 @@ window.MYCASE_DATA = (function () {
         magsafe: 'N52 Array (1,190 g)'
       },
       models: ['iphone-16-pro-max', 'iphone-16-pro', 'iphone-16', 'pixel-9-pro'],
+      defaultDisplayModel: 'iphone-16',
       finishes: [
         { name: 'Warm Sandstone', hex: '#D3C9BC', image: 'assets/images/case-silicone-sand.jpg', angles: FINISH_ANGLES['silicone-sand'] },
         { name: 'Obsidian Weave', hex: '#1E1E1D', image: 'assets/images/case-aramid-obsidian.jpg', angles: FINISH_ANGLES['aramid-obsidian'] }
@@ -270,6 +276,7 @@ window.MYCASE_DATA = (function () {
         magsafe: 'N52 Array (1,290 g)'
       },
       models: ['iphone-16-pro-max', 'iphone-16-pro', 'iphone-16', 'galaxy-s25-ultra', 'pixel-9-pro'],
+      defaultDisplayModel: 'pixel-9-pro',
       finishes: [
         { name: 'Frosted Smoke', hex: '#696C70', image: 'assets/images/case-clear-frosted.jpg', angles: FINISH_ANGLES['clear-frosted'] },
         { name: 'Crystal Clear', hex: '#E8EAEB', image: 'assets/images/case-clear-crystal.jpg', angles: FINISH_ANGLES['clear-crystal'] }
@@ -295,6 +302,7 @@ window.MYCASE_DATA = (function () {
         magsafe: 'N52 Array (1,340 g)'
       },
       models: ['iphone-16-pro-max', 'iphone-16-pro', 'galaxy-s25-ultra', 'pixel-9-pro'],
+      defaultDisplayModel: 'iphone-16-pro',
       finishes: [
         { name: 'Mineral Sage', hex: '#5D6A59', image: 'assets/images/case-rugged-sage.jpg', angles: FINISH_ANGLES['rugged-sage'] },
         { name: 'Graphite / Sienna', hex: '#2D2E30', image: 'assets/images/case-rugged-graphite.jpg', angles: FINISH_ANGLES['rugged-graphite'] }

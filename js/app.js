@@ -107,6 +107,16 @@
     return match ? match[1] : 'aramid-obsidian';
   }
 
+  function getProductActiveModel(product) {
+    if (state.model !== 'all') {
+      return product.models.indexOf(state.model) !== -1 ? state.model : product.models[0];
+    }
+    if (product.defaultDisplayModel && product.models.indexOf(product.defaultDisplayModel) !== -1) {
+      return product.defaultDisplayModel;
+    }
+    return product.models.indexOf(state.defaultModel) !== -1 ? state.defaultModel : product.models[0];
+  }
+
   function getModelImage(finish, modelId) {
     if (modelId && CUSTOM_IMAGE_MODELS.indexOf(modelId) !== -1) {
       return 'assets/images/models/' + modelId + '/case-' + getFinishSlug(finish) + '.jpg';
@@ -331,9 +341,7 @@
 
     const hasSelectedDevice = state.model !== 'all';
     const isCompatible = !hasSelectedDevice || product.models.indexOf(state.model) !== -1;
-    const targetModelId = hasSelectedDevice
-      ? (isCompatible ? state.model : product.models[0])
-      : (product.models.indexOf(state.defaultModel) !== -1 ? state.defaultModel : product.models[0]);
+    const targetModelId = getProductActiveModel(product);
     const targetModelLabel = getModelLabel(targetModelId);
 
     const swatchesHtml = product.finishes.map(function (fin, fIdx) {
@@ -588,9 +596,7 @@
     state.selectedFinishes[productId] = finishIdx;
     const finish = product.finishes[finishIdx];
 
-    const activeModelId = state.model !== 'all'
-      ? (product.models.indexOf(state.model) !== -1 ? state.model : product.models[0])
-      : (product.models.indexOf(state.defaultModel) !== -1 ? state.defaultModel : product.models[0]);
+    const activeModelId = getProductActiveModel(product);
     const activeImgSrc = getModelImage(finish, activeModelId);
 
     const cards = document.querySelectorAll('[data-product-card="' + productId + '"]');
@@ -623,7 +629,7 @@
       : (state.selectedFinishes[productId] || 0);
     const finish = product.finishes[finishIdx] || product.finishes[0];
 
-    let modelId = customModelId || (state.model !== 'all' ? state.model : state.defaultModel);
+    let modelId = customModelId || getProductActiveModel(product);
     if (product.models.indexOf(modelId) === -1) {
       modelId = product.models[0];
     }
@@ -878,9 +884,7 @@
     let galleryMode = '3d'; // '3d' (interactive 360° Three.js) | 'all' (flex angles) | 'single' (2D zoom)
     let activePreset = initial3DPreset || 'default';
     let isZoomed = false;
-    let selectedModel = state.model !== 'all' && product.models.indexOf(state.model) !== -1
-      ? state.model
-      : (product.models.indexOf(state.defaultModel) !== -1 ? state.defaultModel : product.models[0]);
+    let selectedModel = getProductActiveModel(product);
 
     function mount3DStage(fin) {
       const host = document.getElementById('viewer3d-host');
