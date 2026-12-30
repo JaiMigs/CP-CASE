@@ -187,27 +187,63 @@
   }
 
   /* ------------------------------------------------------------------------
-     Render Collections
+     Render Collections — Four Materials, Four Disciplines
+     Computes starting prices, drop specs, and finish swatches strictly from
+     verified DATA.PRODUCTS entries.
      ------------------------------------------------------------------------ */
   function renderCollections() {
     if (!dom.collectionsGrid) return;
     dom.collectionsGrid.innerHTML = DATA.COLLECTIONS.map(function (col, idx) {
       const code = '0' + (idx + 1);
+      const items = DATA.PRODUCTS.filter(function (p) { return p.collection === col.id; });
+      const minPrice = items.length
+        ? Math.min.apply(null, items.map(function (p) { return p.price; }))
+        : null;
+      const dropRating = items.length ? items[0].specs.dropRating : '';
+
+      const seenHex = {};
+      const swatches = [];
+      items.forEach(function (p) {
+        p.finishes.forEach(function (f) {
+          if (!seenHex[f.hex]) {
+            seenHex[f.hex] = true;
+            swatches.push(f);
+          }
+        });
+      });
+
+      const swatchesHtml = swatches.map(function (f) {
+        return '<span class="collection-card__swatch" title="' + escapeHtml(f.name) + '" style="background-color:' + f.hex + '"></span>';
+      }).join('');
+
+      const priceHtml = minPrice !== null
+        ? '<span class="collection-card__price">From ' + formatCurrency(minPrice).replace('.00', '') + '</span>'
+        : '';
+
+      const countLabel = items.length + (items.length === 1 ? ' case' : ' cases');
+
       return (
-        '<button type="button" class="collection-card reveal" style="--stagger:' + idx + '" data-collection-jump="' + col.id + '">' +
+        '<button type="button" class="collection-card collection-card--' + col.id + ' reveal" style="--stagger:' + idx + '" data-collection-jump="' + col.id + '">' +
           '<div class="collection-card__media">' +
             '<img class="collection-card__img" src="' + col.image + '" alt="' + escapeHtml(col.alt) + '" width="600" height="800" loading="lazy">' +
+            '<span class="collection-card__media-tag" aria-hidden="true">' + escapeHtml(col.spec) + '</span>' +
           '</div>' +
           '<div class="collection-card__body">' +
-            '<div>' +
+            '<div class="collection-card__content">' +
               '<div class="collection-card__top">' +
                 '<span class="collection-card__index">' + code + '</span>' +
-                '<span class="collection-card__spec">' + escapeHtml(col.spec) + '</span>' +
+                priceHtml +
               '</div>' +
               '<h3 class="collection-card__name">' + escapeHtml(col.name) + '</h3>' +
               '<p class="collection-card__desc">' + escapeHtml(col.tagline) + '</p>' +
             '</div>' +
-            '<span class="collection-card__cta"><span>Explore ' + escapeHtml(col.name) + '</span><span aria-hidden="true">&#8594;</span></span>' +
+            '<div class="collection-card__footer">' +
+              '<div class="collection-card__meta-row">' +
+                '<span class="collection-card__meta">' + escapeHtml(countLabel) + (dropRating ? ' &middot; ' + escapeHtml(dropRating) + ' drop' : '') + '</span>' +
+                '<span class="collection-card__swatches" aria-hidden="true">' + swatchesHtml + '</span>' +
+              '</div>' +
+              '<span class="collection-card__cta"><span>Explore ' + escapeHtml(col.name) + '</span><span class="collection-card__arrow" aria-hidden="true">&#8594;</span></span>' +
+            '</div>' +
           '</div>' +
         '</button>'
       );
