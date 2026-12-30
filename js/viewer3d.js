@@ -162,6 +162,18 @@ const FINISH_MATERIALS = {
     actionButtonColor: 0xc2b6a6,
     liningColor: 0x9b9084,
     ringColor: 0xb4a99b
+  },
+  'Sandstone Matte': {
+    style: 'silicone',
+    color: 0xd3c9bc,
+    roughness: 0.76,
+    metalness: 0.0,
+    bezelColor: 0xc5baa9,
+    bezelMetal: 0.0,
+    buttonColor: 0xc2b7a7,
+    actionButtonColor: 0xc2b7a7,
+    liningColor: 0x9d9286,
+    ringColor: 0xb5aa9c
   }
 };
 
@@ -408,9 +420,31 @@ function createBodyMaterial(preset) {
    Build Procedural 3D Phone Case Group (Centered at Origin)
    Note: Back face points toward +Z, Front hollow screen opening faces -Z
    -------------------------------------------------------------------------- */
-function buildPhoneCaseGroup(modelId, finishName) {
+function resolveFinishPreset(finishName, finishHex) {
+  if (FINISH_MATERIALS[finishName]) {
+    return FINISH_MATERIALS[finishName];
+  }
+  const fallbackColor = typeof finishHex === 'string'
+    ? parseInt(finishHex.replace('#', ''), 16)
+    : 0x222325;
+  const safeColor = Number.isFinite(fallbackColor) ? fallbackColor : 0x222325;
+  return {
+    style: 'silicone',
+    color: safeColor,
+    roughness: 0.72,
+    metalness: 0.02,
+    bezelColor: safeColor,
+    bezelMetal: 0.15,
+    buttonColor: safeColor,
+    actionButtonColor: safeColor,
+    liningColor: 0x242423,
+    ringColor: 0x6b6a66
+  };
+}
+
+function buildPhoneCaseGroup(modelId, finishName, finishHex) {
   const spec = MODEL_SPECS[modelId] || MODEL_SPECS['iphone-16-pro'];
-  const preset = FINISH_MATERIALS[finishName] || FINISH_MATERIALS['Obsidian Weave'];
+  const preset = resolveFinishPreset(finishName, finishHex);
   const group = new THREE.Group();
 
   const isClear = preset.style === 'clear' || preset.style === 'frosted';
@@ -815,14 +849,14 @@ function createViewer(container, initialConfig) {
         () => {
           // Fall back cleanly to procedural case if .glb fails
           if (disposed) return;
-          currentMeshGroup = buildPhoneCaseGroup(config.modelId, config.finishName);
+          currentMeshGroup = buildPhoneCaseGroup(config.modelId, config.finishName, config.finishHex);
           caseRoot.add(currentMeshGroup);
         }
       );
       return;
     }
 
-    currentMeshGroup = buildPhoneCaseGroup(config.modelId, config.finishName);
+    currentMeshGroup = buildPhoneCaseGroup(config.modelId, config.finishName, config.finishHex);
     caseRoot.add(currentMeshGroup);
   }
 
@@ -885,6 +919,13 @@ function createViewer(container, initialConfig) {
       target: controls.target.toArray(),
       distance: camera.position.distanceTo(controls.target)
     }),
+    getActiveFinishColor: () => {
+      if (!currentMeshGroup) return null;
+      const mesh = currentMeshGroup.children[0];
+      return mesh && mesh.material && mesh.material.color
+        ? '#' + mesh.material.color.getHexString()
+        : null;
+    },
     dispose: () => {
       if (disposed) return;
       disposed = true;

@@ -852,6 +852,7 @@
       const config = {
         modelId: selectedModel,
         finishName: fin.name,
+        finishHex: fin.hex,
         model3dUrl: fin.model3dUrl || product.model3dUrl || null
       };
 
@@ -891,6 +892,7 @@
         active3DViewer.update({
           modelId: selectedModel,
           finishName: fin.name,
+          finishHex: fin.hex,
           model3dUrl: fin.model3dUrl || product.model3dUrl || null
         });
       }
