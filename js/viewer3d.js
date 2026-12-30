@@ -153,27 +153,27 @@ const FINISH_MATERIALS = {
   },
   'Warm Sandstone': {
     style: 'silicone',
-    color: 0xcfc4b6,
-    roughness: 0.78,
+    color: 0xb7a996,
+    roughness: 0.82,
     metalness: 0.0,
-    bezelColor: 0xc4b8a8,
+    bezelColor: 0xa89a87,
     bezelMetal: 0.0,
-    buttonColor: 0xc2b6a6,
-    actionButtonColor: 0xc2b6a6,
-    liningColor: 0x9b9084,
-    ringColor: 0xb4a99b
+    buttonColor: 0xa39582,
+    actionButtonColor: 0xa39582,
+    liningColor: 0x877c6f,
+    ringColor: 0x9b8f80
   },
   'Sandstone Matte': {
     style: 'silicone',
-    color: 0xd3c9bc,
-    roughness: 0.76,
+    color: 0xb9ab98,
+    roughness: 0.8,
     metalness: 0.0,
-    bezelColor: 0xc5baa9,
+    bezelColor: 0xaa9c89,
     bezelMetal: 0.0,
-    buttonColor: 0xc2b7a7,
-    actionButtonColor: 0xc2b7a7,
-    liningColor: 0x9d9286,
-    ringColor: 0xb5aa9c
+    buttonColor: 0xa49683,
+    actionButtonColor: 0xa49683,
+    liningColor: 0x887d70,
+    ringColor: 0x9c9081
   }
 };
 
