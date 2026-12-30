@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#FAF9F7">
+  <meta name="theme-color" content="#F5F2EB">
   <title>MyCase — Precision Phone Cases &amp; Everyday Carry</title>
   <meta name="description" content="MyCase crafts precision-molded aramid fiber, full-grain leather, optical clear, and rugged smartphone cases with N52 MagSafe alignment and verified drop protection.">
 
@@ -127,7 +127,12 @@
               >
             </div>
             <figcaption class="hero__caption">
-              <span>Featured: Meridian Aramid 600D &amp; Atelier Leather Saddle</span>
+              <div class="hero__caption-links">
+                <span class="hero__caption-label">Featured</span>
+                <button type="button" class="hero__inspect-link" data-quickview="meridian-aramid">Meridian Aramid 600D (3D)</button>
+                <span aria-hidden="true">/</span>
+                <button type="button" class="hero__inspect-link" data-quickview="atelier-saddle">Atelier Leather Saddle (3D)</button>
+              </div>
               <span class="mono">iPhone 16 &middot; Galaxy S25 &middot; Pixel 9</span>
             </figcaption>
           </figure>
@@ -153,15 +158,15 @@
       </div>
     </section>
 
-    <!-- Best Sellers Section -->
-    <section class="section" id="bestsellers">
+    <!-- Best Sellers Section (Graphite Black Architectural Contrast Band) -->
+    <section class="section section--dark" id="bestsellers">
       <div class="container">
         <div class="section-header section-header--split">
           <div>
             <h2 class="section-title">Best sellers.</h2>
           </div>
           <p class="section-lead">
-            Our four most carried shells across iPhone 16, Galaxy S25, and Pixel 9. Switch finishes inline or inspect full tolerances before adding to your bag.
+            Our four most carried shells across iPhone 16, Galaxy S25, and Pixel 9. Switch finishes inline or inspect every angle in interactive 3D before adding to your bag.
           </p>
         </div>
 
@@ -172,7 +177,7 @@
     </section>
 
     <!-- Full Product Showcase & Interactive Filters -->
-    <section class="section section--band" id="shop">
+    <section class="section" id="shop">
       <div class="container">
         <div class="section-header section-header--split">
           <div>
@@ -222,7 +227,7 @@
     </section>
 
     <!-- About MyCase & Brand Benefits -->
-    <section class="section" id="about">
+    <section class="section section--band" id="about">
       <div class="container">
         <div class="about-grid">
           <figure style="margin:0;" class="reveal">
@@ -286,7 +291,7 @@
     </section>
 
     <!-- Customer Reviews -->
-    <section class="section section--band" id="reviews">
+    <section class="section" id="reviews">
       <div class="container">
         <div class="section-header section-header--split">
           <div>
@@ -305,7 +310,7 @@
     </section>
 
     <!-- Contact Section -->
-    <section class="section" id="contact">
+    <section class="section section--band" id="contact">
       <div class="container">
         <div class="contact-grid">
           <div>
@@ -570,7 +575,16 @@
     <button type="button" class="toast__action" id="toast-action">View Bag</button>
   </div>
 
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
   <script src="js/products.js"></script>
+  <script type="module" src="js/viewer3d.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -192,17 +192,23 @@
   function renderCollections() {
     if (!dom.collectionsGrid) return;
     dom.collectionsGrid.innerHTML = DATA.COLLECTIONS.map(function (col, idx) {
+      const code = '0' + (idx + 1);
       return (
         '<button type="button" class="collection-card reveal" style="--stagger:' + idx + '" data-collection-jump="' + col.id + '">' +
           '<div class="collection-card__media">' +
             '<img class="collection-card__img" src="' + col.image + '" alt="' + escapeHtml(col.alt) + '" width="600" height="800" loading="lazy">' +
           '</div>' +
-          '<div class="collection-card__top">' +
-            '<h3 class="collection-card__name">' + escapeHtml(col.name) + '</h3>' +
-            '<span class="collection-card__spec">' + escapeHtml(col.spec) + '</span>' +
+          '<div class="collection-card__body">' +
+            '<div>' +
+              '<div class="collection-card__top">' +
+                '<span class="collection-card__index">' + code + '</span>' +
+                '<span class="collection-card__spec">' + escapeHtml(col.spec) + '</span>' +
+              '</div>' +
+              '<h3 class="collection-card__name">' + escapeHtml(col.name) + '</h3>' +
+              '<p class="collection-card__desc">' + escapeHtml(col.tagline) + '</p>' +
+            '</div>' +
+            '<span class="collection-card__cta"><span>Explore ' + escapeHtml(col.name) + '</span><span aria-hidden="true">&#8594;</span></span>' +
           '</div>' +
-          '<p class="collection-card__desc">' + escapeHtml(col.tagline) + '</p>' +
-          '<span class="collection-card__cta">Explore ' + escapeHtml(col.name) + ' <span aria-hidden="true">&#8594;</span></span>' +
         '</button>'
       );
     }).join('');
@@ -234,11 +240,13 @@
       '<article class="product-card reveal" style="--stagger:' + (idx % 4) + '" data-product-card="' + product.id + '" data-context="' + contextPrefix + '">' +
         '<div class="product-card__media">' +
           badgeHtml +
-          '<button type="button" class="product-card__img-btn" data-quickview="' + product.id + '" aria-label="Inspect ' + escapeHtml(product.name) + ' details">' +
+          '<span class="product-card__3d-tag" aria-hidden="true">360&deg;</span>' +
+          '<button type="button" class="product-card__img-btn" data-quickview="' + product.id + '" aria-label="Inspect ' + escapeHtml(product.name) + ' in 3D and studio angles">' +
             '<img class="product-card__img" src="' + activeFinish.image + '" alt="' + escapeHtml(product.name + ' in ' + activeFinish.name) + '" width="600" height="800" loading="lazy">' +
           '</button>' +
-          '<button type="button" class="product-card__quick-view" data-quickview="' + product.id + '">View Angles</button>' +
+          '<button type="button" class="product-card__quick-view" data-quickview="' + product.id + '">3D &amp; Angles</button>' +
         '</div>' +
+        '<span class="product-card__sku">' + escapeHtml(product.sku) + '</span>' +
         '<div class="product-card__header">' +
           '<h3 class="product-card__name">' +
             '<button type="button" class="product-card__name-btn" data-quickview="' + product.id + '">' + escapeHtml(product.name) + '</button>' +
@@ -408,7 +416,7 @@
   /* ------------------------------------------------------------------------
      Cart Logic & Drawer Rendering
      ------------------------------------------------------------------------ */
-  function addToCart(productId, customFinishIdx, customModelId, triggerBtn) {
+  function addToCart(productId, customFinishIdx, customModelId, triggerBtn, silentToast) {
     const product = DATA.PRODUCTS.find(function (p) { return p.id === productId; });
     if (!product) return;
 
@@ -454,7 +462,9 @@
       }, 1100);
     }
 
-    showToast(product.name + ' (' + finish.name + ') added to bag.', true);
+    if (!silentToast) {
+      showToast(product.name + ' (' + finish.name + ') added to bag.', true);
+    }
   }
 
   function updateCartQty(key, delta) {
@@ -569,6 +579,9 @@
 
   function openDrawer(drawerEl, focusTarget) {
     if (!drawerEl) return;
+    if (drawerEl === dom.cartDrawer && dom.toast) {
+      dom.toast.setAttribute('data-visible', 'false');
+    }
     state.lastFocused = document.activeElement;
     drawerEl.setAttribute('data-open', 'true');
     drawerEl.setAttribute('aria-hidden', 'false');
@@ -580,6 +593,9 @@
 
   function closeOverlay(overlayEl) {
     if (!overlayEl || overlayEl.getAttribute('data-open') !== 'true') return;
+    if (overlayEl === dom.quickViewModal) {
+      disposeActive3DViewer();
+    }
     overlayEl.setAttribute('data-open', 'false');
     overlayEl.setAttribute('aria-hidden', 'true');
     lockBody(false);
@@ -590,10 +606,28 @@
   }
 
   /* ------------------------------------------------------------------------
-     Quick View Modal — Multi-Angle Flex Studio Viewer
+     Quick View Modal — 3D Interactive Viewer + Multi-Angle Studio Gallery
      ------------------------------------------------------------------------ */
   let activeGalleryNext = null;
   let activeGalleryPrev = null;
+  let active3DViewer = null;
+  let pending3DListener = null;
+
+  function disposeActive3DViewer() {
+    if (pending3DListener) {
+      window.removeEventListener('mycase:3d-ready', pending3DListener);
+      pending3DListener = null;
+    }
+    if (active3DViewer) {
+      try {
+        active3DViewer.dispose();
+      } catch (_) {
+        // Ignore WebGL cleanup errors
+      }
+      active3DViewer = null;
+      window.__mycase3d = null;
+    }
+  }
 
   function getFinishAngles(finish) {
     if (Array.isArray(finish.angles) && finish.angles.length > 0) {
@@ -611,31 +645,92 @@
     const product = DATA.PRODUCTS.find(function (p) { return p.id === productId; });
     if (!product || !dom.quickViewModal || !dom.quickViewBody) return;
 
+    disposeActive3DViewer();
+
     state.quickViewProductId = productId;
     let selectedFinish = state.selectedFinishes[productId] || 0;
     let selectedAngle = 0;
-    let galleryMode = 'all'; // 'all' (immediate flex of all angles) | 'single' (large stage + flex thumbnail strip)
+    let galleryMode = '3d'; // '3d' (interactive 360° Three.js) | 'all' (flex angles) | 'single' (2D zoom)
+    let activePreset = 'default';
     let isZoomed = false;
     let selectedModel = state.model !== 'all' && product.models.indexOf(state.model) !== -1
       ? state.model
       : (product.models.indexOf(state.defaultModel) !== -1 ? state.defaultModel : product.models[0]);
 
+    function mount3DStage(fin) {
+      const host = document.getElementById('viewer3d-host');
+      if (!host) return;
+
+      const config = {
+        modelId: selectedModel,
+        finishName: fin.name,
+        model3dUrl: fin.model3dUrl || product.model3dUrl || null
+      };
+
+      function tryCreate() {
+        const api = window.MyCase3DViewer;
+        if (!api) return false;
+        if (!api.isWebGLSupported()) {
+          host.innerHTML =
+            '<div class="viewer3d__fallback">' +
+              '<p style="margin:0;font-weight:600;color:var(--color-ink);">WebGL is unavailable in this browser.</p>' +
+              '<p style="margin:0;">Switch to All Angles or Single to inspect our studio photos.</p>' +
+            '</div>';
+          return true;
+        }
+        disposeActive3DViewer();
+        active3DViewer = api.create(host, config);
+        window.__mycase3d = active3DViewer;
+        return true;
+      }
+
+      if (!tryCreate()) {
+        host.innerHTML = '<div class="viewer3d__fallback"><p style="margin:0;">Loading 3D studio…</p></div>';
+        pending3DListener = function () {
+          pending3DListener = null;
+          if (galleryMode === '3d') tryCreate();
+        };
+        window.addEventListener('mycase:3d-ready', pending3DListener, { once: true });
+      }
+    }
+
+    function update3DLiveDetails() {
+      const fin = product.finishes[selectedFinish] || product.finishes[0];
+      if (active3DViewer) {
+        active3DViewer.update({
+          modelId: selectedModel,
+          finishName: fin.name,
+          model3dUrl: fin.model3dUrl || product.model3dUrl || null
+        });
+      }
+      const finishLabelEl = document.getElementById('qv-finish-label');
+      if (finishLabelEl) finishLabelEl.textContent = 'Finish: ' + fin.name;
+      const barMetaEl = document.getElementById('gallery-bar-meta');
+      if (barMetaEl) barMetaEl.textContent = '360° Interactive 3D · ' + fin.name;
+      dom.quickViewBody.querySelectorAll('[data-qv-swatch]').forEach(function (btn) {
+        const idx = Number(btn.getAttribute('data-qv-swatch'));
+        btn.setAttribute('aria-checked', idx === selectedFinish ? 'true' : 'false');
+      });
+    }
+
     function renderQuickViewContent() {
+      disposeActive3DViewer();
+
       const fin = product.finishes[selectedFinish] || product.finishes[0];
       const angles = getFinishAngles(fin);
       if (selectedAngle >= angles.length) selectedAngle = 0;
       const currentAngle = angles[selectedAngle];
 
-      activeGalleryNext = function () {
+      activeGalleryNext = galleryMode === 'single' ? function () {
         selectedAngle = (selectedAngle + 1) % angles.length;
         isZoomed = false;
         renderQuickViewContent();
-      };
-      activeGalleryPrev = function () {
+      } : null;
+      activeGalleryPrev = galleryMode === 'single' ? function () {
         selectedAngle = (selectedAngle - 1 + angles.length) % angles.length;
         isZoomed = false;
         renderQuickViewContent();
-      };
+      } : null;
 
       const swatches = product.finishes.map(function (f, idx) {
         return (
@@ -653,7 +748,31 @@
       const padIdx = function (n) { return (n + 1 < 10 ? '0' : '') + (n + 1); };
 
       let galleryStageHtml = '';
-      if (galleryMode === 'all') {
+      if (galleryMode === '3d') {
+        const presets = [
+          { id: 'back', label: 'Back' },
+          { id: 'front', label: 'Front' },
+          { id: 'side', label: 'Side' },
+          { id: 'top', label: 'Top' },
+          { id: 'bottom', label: 'Bottom' }
+        ];
+        galleryStageHtml =
+          '<div class="viewer3d">' +
+            '<div class="viewer3d__stage">' +
+              '<div class="viewer3d__host" id="viewer3d-host"></div>' +
+              '<span class="viewer3d__hint"><span class="viewer3d__hint-desktop">Drag to rotate · Scroll / pinch to zoom</span><span class="viewer3d__hint-mobile">Drag · Pinch</span></span>' +
+              '<button type="button" class="viewer3d__reset-top" id="viewer3d-reset" aria-label="Reset 3D viewing angle">' +
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>' +
+                '<span>Reset View</span>' +
+              '</button>' +
+            '</div>' +
+            '<div class="viewer3d__presets" role="group" aria-label="Quick 3D viewing angles">' +
+              presets.map(function (p) {
+                return '<button type="button" class="viewer3d__preset-btn" data-3d-preset="' + p.id + '" aria-pressed="' + (activePreset === p.id ? 'true' : 'false') + '">' + p.label + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+      } else if (galleryMode === 'all') {
         galleryStageHtml =
           '<div class="angle-flex-all" role="region" aria-label="All angles of ' + escapeHtml(product.name) + '">' +
             angles.map(function (ang, idx) {
@@ -711,18 +830,21 @@
           '</div>';
       }
 
-      const barMeta = galleryMode === 'all'
-        ? angles.length + ' studio angles · ' + escapeHtml(fin.name)
-        : padIdx(selectedAngle) + ' / ' + padIdx(angles.length - 1) + ' · ' + escapeHtml(currentAngle.label);
+      const barMeta = galleryMode === '3d'
+        ? '360° Interactive 3D · ' + escapeHtml(fin.name)
+        : (galleryMode === 'all'
+            ? angles.length + ' studio angles · ' + escapeHtml(fin.name)
+            : padIdx(selectedAngle) + ' / ' + padIdx(angles.length - 1) + ' · ' + escapeHtml(currentAngle.label));
 
       dom.quickViewBody.innerHTML =
         '<div class="quickview">' +
           '<div class="quickview__gallery">' +
             '<div class="gallery-bar">' +
-              '<span class="gallery-bar__meta">' + barMeta + '</span>' +
-              '<div class="gallery-bar__controls" role="group" aria-label="Gallery layout">' +
-                '<button type="button" class="gallery-mode-btn" data-gallery-mode="single" aria-pressed="' + (galleryMode === 'single' ? 'true' : 'false') + '">Single</button>' +
+              '<span class="gallery-bar__meta" id="gallery-bar-meta">' + barMeta + '</span>' +
+              '<div class="gallery-bar__controls" role="group" aria-label="Preview view mode">' +
+                '<button type="button" class="gallery-mode-btn" data-gallery-mode="3d" aria-pressed="' + (galleryMode === '3d' ? 'true' : 'false') + '">3D View</button>' +
                 '<button type="button" class="gallery-mode-btn" data-gallery-mode="all" aria-pressed="' + (galleryMode === 'all' ? 'true' : 'false') + '">All Angles</button>' +
+                '<button type="button" class="gallery-mode-btn" data-gallery-mode="single" aria-pressed="' + (galleryMode === 'single' ? 'true' : 'false') + '">Single</button>' +
               '</div>' +
             '</div>' +
             galleryStageHtml +
@@ -736,7 +858,7 @@
             '</div>' +
             '<p class="quickview__desc">' + escapeHtml(product.longDesc) + '</p>' +
             '<div class="field">' +
-              '<span class="field__label">Finish: ' + escapeHtml(fin.name) + '</span>' +
+              '<span class="field__label" id="qv-finish-label">Finish: ' + escapeHtml(fin.name) + '</span>' +
               '<div class="swatch-group" role="radiogroup" aria-label="Finish selection">' + swatches + '</div>' +
             '</div>' +
             '<div class="field">' +
@@ -756,90 +878,118 @@
       // Bind gallery mode buttons
       dom.quickViewBody.querySelectorAll('[data-gallery-mode]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          galleryMode = btn.getAttribute('data-gallery-mode');
+          const nextMode = btn.getAttribute('data-gallery-mode');
+          if (nextMode === galleryMode) return;
+          galleryMode = nextMode;
           isZoomed = false;
           renderQuickViewContent();
         });
       });
 
-      // Bind thumbnail clicks
-      dom.quickViewBody.querySelectorAll('[data-qv-angle]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          selectedAngle = Number(btn.getAttribute('data-qv-angle'));
-          isZoomed = false;
-          renderQuickViewContent();
+      if (galleryMode === '3d') {
+        mount3DStage(fin);
+
+        const resetBtn = document.getElementById('viewer3d-reset');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            activePreset = 'default';
+            dom.quickViewBody.querySelectorAll('[data-3d-preset]').forEach(function (b) {
+              b.setAttribute('aria-pressed', 'false');
+            });
+            if (active3DViewer) active3DViewer.resetView();
+          });
+        }
+
+        dom.quickViewBody.querySelectorAll('[data-3d-preset]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const preset = btn.getAttribute('data-3d-preset');
+            activePreset = preset;
+            dom.quickViewBody.querySelectorAll('[data-3d-preset]').forEach(function (b) {
+              b.setAttribute('aria-pressed', b.getAttribute('data-3d-preset') === preset ? 'true' : 'false');
+            });
+            if (active3DViewer) active3DViewer.setPreset(preset);
+          });
         });
-      });
-
-      // Bind All-Angles flex card click -> focus in Single View
-      dom.quickViewBody.querySelectorAll('[data-flex-pick-angle]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          selectedAngle = Number(btn.getAttribute('data-flex-pick-angle'));
-          galleryMode = 'single';
-          isZoomed = false;
-          renderQuickViewContent();
+      } else {
+        // Bind thumbnail clicks
+        dom.quickViewBody.querySelectorAll('[data-qv-angle]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedAngle = Number(btn.getAttribute('data-qv-angle'));
+            isZoomed = false;
+            renderQuickViewContent();
+          });
         });
-      });
 
-      // Bind Prev / Next buttons & interactive zoom pan
-      const prevBtn = document.getElementById('gallery-prev');
-      const nextBtn = document.getElementById('gallery-next');
-      if (prevBtn) prevBtn.addEventListener('click', activeGalleryPrev);
-      if (nextBtn) nextBtn.addEventListener('click', activeGalleryNext);
+        // Bind All-Angles flex card click -> focus in Single View
+        dom.quickViewBody.querySelectorAll('[data-flex-pick-angle]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedAngle = Number(btn.getAttribute('data-flex-pick-angle'));
+            galleryMode = 'single';
+            isZoomed = false;
+            renderQuickViewContent();
+          });
+        });
 
-      const stage = document.getElementById('gallery-stage');
-      const viewport = document.getElementById('gallery-viewport');
-      const stageImg = document.getElementById('gallery-stage-img');
-      if (stage && viewport && stageImg) {
-        let touchStartX = null;
+        // Bind Prev / Next buttons & interactive zoom pan
+        const prevBtn = document.getElementById('gallery-prev');
+        const nextBtn = document.getElementById('gallery-next');
+        if (prevBtn && activeGalleryPrev) prevBtn.addEventListener('click', activeGalleryPrev);
+        if (nextBtn && activeGalleryNext) nextBtn.addEventListener('click', activeGalleryNext);
 
-        viewport.addEventListener('click', function (ev) {
-          isZoomed = !isZoomed;
-          stage.setAttribute('data-zoomed', isZoomed ? 'true' : 'false');
-          const hint = stage.querySelector('.gallery-zoom-hint');
-          if (hint) hint.textContent = isZoomed ? 'Click to reset' : 'Click to inspect';
-          if (isZoomed) {
+        const stage = document.getElementById('gallery-stage');
+        const viewport = document.getElementById('gallery-viewport');
+        const stageImg = document.getElementById('gallery-stage-img');
+        if (stage && viewport && stageImg) {
+          let touchStartX = null;
+
+          viewport.addEventListener('click', function (ev) {
+            isZoomed = !isZoomed;
+            stage.setAttribute('data-zoomed', isZoomed ? 'true' : 'false');
+            const hint = stage.querySelector('.gallery-zoom-hint');
+            if (hint) hint.textContent = isZoomed ? 'Click to reset' : 'Click to inspect';
+            if (isZoomed) {
+              const rect = viewport.getBoundingClientRect();
+              const px = Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100));
+              const py = Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100));
+              stageImg.style.setProperty('--angle-origin', px.toFixed(1) + '% ' + py.toFixed(1) + '%');
+            } else {
+              stageImg.style.setProperty('--angle-origin', currentAngle.origin || '50% 50%');
+            }
+          });
+
+          viewport.addEventListener('mousemove', function (ev) {
+            if (!isZoomed) return;
             const rect = viewport.getBoundingClientRect();
             const px = Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100));
             const py = Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100));
             stageImg.style.setProperty('--angle-origin', px.toFixed(1) + '% ' + py.toFixed(1) + '%');
-          } else {
+          });
+
+          viewport.addEventListener('mouseleave', function () {
+            if (!isZoomed) return;
+            isZoomed = false;
+            stage.setAttribute('data-zoomed', 'false');
             stageImg.style.setProperty('--angle-origin', currentAngle.origin || '50% 50%');
-          }
-        });
+            const hint = stage.querySelector('.gallery-zoom-hint');
+            if (hint) hint.textContent = 'Click to inspect';
+          });
 
-        viewport.addEventListener('mousemove', function (ev) {
-          if (!isZoomed) return;
-          const rect = viewport.getBoundingClientRect();
-          const px = Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100));
-          const py = Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100));
-          stageImg.style.setProperty('--angle-origin', px.toFixed(1) + '% ' + py.toFixed(1) + '%');
-        });
+          viewport.addEventListener('touchstart', function (ev) {
+            if (ev.touches && ev.touches.length === 1) {
+              touchStartX = ev.touches[0].clientX;
+            }
+          }, { passive: true });
 
-        viewport.addEventListener('mouseleave', function () {
-          if (!isZoomed) return;
-          isZoomed = false;
-          stage.setAttribute('data-zoomed', 'false');
-          stageImg.style.setProperty('--angle-origin', currentAngle.origin || '50% 50%');
-          const hint = stage.querySelector('.gallery-zoom-hint');
-          if (hint) hint.textContent = 'Click to inspect';
-        });
-
-        viewport.addEventListener('touchstart', function (ev) {
-          if (ev.touches && ev.touches.length === 1) {
-            touchStartX = ev.touches[0].clientX;
-          }
-        }, { passive: true });
-
-        viewport.addEventListener('touchend', function (ev) {
-          if (touchStartX === null || !ev.changedTouches || !ev.changedTouches.length) return;
-          const dx = ev.changedTouches[0].clientX - touchStartX;
-          touchStartX = null;
-          if (Math.abs(dx) > 40) {
-            if (dx < 0) activeGalleryNext();
-            else activeGalleryPrev();
-          }
-        }, { passive: true });
+          viewport.addEventListener('touchend', function (ev) {
+            if (touchStartX === null || !ev.changedTouches || !ev.changedTouches.length) return;
+            const dx = ev.changedTouches[0].clientX - touchStartX;
+            touchStartX = null;
+            if (Math.abs(dx) > 40) {
+              if (dx < 0 && activeGalleryNext) activeGalleryNext();
+              else if (dx > 0 && activeGalleryPrev) activeGalleryPrev();
+            }
+          }, { passive: true });
+        }
       }
 
       dom.quickViewBody.querySelectorAll('[data-qv-swatch]').forEach(function (btn) {
@@ -847,7 +997,11 @@
           selectedFinish = Number(btn.getAttribute('data-qv-swatch'));
           isZoomed = false;
           selectFinish(productId, selectedFinish);
-          renderQuickViewContent();
+          if (galleryMode === '3d') {
+            update3DLiveDetails();
+          } else {
+            renderQuickViewContent();
+          }
         });
       });
 
@@ -856,13 +1010,16 @@
         modelSelect.addEventListener('change', function () {
           selectedModel = modelSelect.value;
           state.defaultModel = selectedModel;
+          if (galleryMode === '3d') {
+            update3DLiveDetails();
+          }
         });
       }
 
       const addBtn = document.getElementById('qv-add-btn');
       if (addBtn) {
         addBtn.addEventListener('click', function () {
-          addToCart(productId, selectedFinish, selectedModel, null);
+          addToCart(productId, selectedFinish, selectedModel, null, true);
           closeOverlay(dom.quickViewModal);
           openDrawer(dom.cartDrawer, dom.cartClose);
         });
