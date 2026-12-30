@@ -1,40 +1,43 @@
 /* ==========================================================================
-   MyCase Design System Tokens
-   Direction: Modern Industrial Luxury — Warm Ivory, Honed Stone, Graphite Black,
-   brushed hairline precision, bold architectural typography, and a single
-   anodized sienna hardware accent.
+   MyCase Design System Tokens — Phase 2 Visual Identity
+   Direction: Modern Industrial Luxury x Refined Editorial Product Design.
+   Palette: Warm Ivory, Paper Ivory, Muted Stone, Graphite Black,
+   dual-weight architectural hairlines, and Oxidized Sienna accent.
+   Typography: Newsreader (Editorial Display) + Archivo (UI/Body) +
+   IBM Plex Mono (Technical Specifications & Tabular Data).
    ========================================================================== */
 
 :root {
-  /* Light Editorial Surfaces (Warm Ivory & Honed Stone) */
-  --color-canvas: #F5F2EB;
-  --color-surface: #FCFBF8;
+  /* Light Editorial Surfaces */
+  --color-canvas: #F6F3EC;
+  --color-surface: #FDFCF9;
   --color-plinth: #EFEEEB;
-  --color-band: #EAE5DB;
+  --color-band: #E8E3D9;
 
   /* Dark Architectural Surfaces (Graphite Black) */
-  --color-graphite: #131312;
-  --color-graphite-elevated: #1C1C1A;
-  --color-ink-surface: #131312;
+  --color-graphite: #111110;
+  --color-graphite-elevated: #1B1B19;
+  --color-ink-surface: #111110;
 
-  /* Borders */
-  --color-border: #DDD7CB;
-  --color-border-strong: #BEB7A8;
-  --color-border-dark: rgba(245, 242, 235, 0.14);
-  --color-border-dark-strong: rgba(245, 242, 235, 0.34);
+  /* Structural Hairlines & Borders */
+  --color-border: #DBD4C7;
+  --color-border-strong: #B8B0A0;
+  --color-rule: #141413;
+  --color-border-dark: rgba(246, 243, 236, 0.14);
+  --color-border-dark-strong: rgba(246, 243, 236, 0.34);
 
   /* Ink / Text (verified >= 4.5:1 on light & >= 7:1 on graphite dark) */
   --color-ink: #141413;
-  --color-ink-secondary: #504E49;
-  --color-ink-muted: #66635C;
-  --color-ink-inverse: #F5F2EB;
-  --color-ink-inverse-muted: #BEB9AE;
+  --color-ink-secondary: #4D4B46;
+  --color-ink-muted: #64615A;
+  --color-ink-inverse: #F6F3EC;
+  --color-ink-inverse-muted: #C2BDB2;
 
-  /* Brand Hardware Accent (Anodized Sienna / Terracotta) */
-  --color-accent: #A84A26;
-  --color-accent-hover: #8C3B1C;
-  --color-accent-dark: #D66D42;
-  --color-accent-soft: #F3E6DE;
+  /* Restrained Brand Accent (Oxidized Sienna / Anodized Copper) */
+  --color-accent: #9E4422;
+  --color-accent-hover: #813519;
+  --color-accent-dark: #D97248;
+  --color-accent-soft: #F2E4DC;
 
   /* Semantic Palette */
   --color-success: #2A5B3E;
@@ -44,27 +47,28 @@
   --color-error: #9B2C2C;
   --color-error-soft: #FBEAEA;
 
-  /* Typography */
+  /* Typography — Three-Voice Editorial Industrial Stack */
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Editorial Type Scale (high display-to-body contrast) */
-  --text-xs: 0.75rem;      /* 12px - short uppercase labels & technical metadata */
+  /* Editorial Type Scale (deliberate display-to-body contrast) */
+  --text-xs: 0.75rem;      /* 12px - technical metadata, coordinates, SKUs */
   --text-sm: 0.875rem;     /* 14px - compact UI controls & captions */
   --text-base: 1rem;       /* 16px - primary body copy */
   --text-md: 1.125rem;     /* 18px - lead copy & card headings */
-  --text-lg: 1.4rem;       /* 22.4px - editorial sub-titles */
-  --text-xl: 1.95rem;      /* 31px - featured headings */
-  --text-2xl: clamp(2.15rem, 3.8vw, 3.25rem);   /* bold section display */
-  --text-hero: clamp(2.85rem, 6vw, 5.15rem);    /* flagship hero centerpiece */
+  --text-lg: 1.45rem;      /* 23px - editorial sub-titles */
+  --text-xl: 2.05rem;      /* 33px - modal & featured display titles */
+  --text-2xl: clamp(2.25rem, 4.1vw, 3.5rem);    /* editorial section display */
+  --text-hero: clamp(3rem, 6.2vw, 5.25rem);     /* flagship hero centerpiece */
 
   /* Line Heights */
-  --leading-tight: 1.0;
-  --leading-snug: 1.18;
+  --leading-tight: 1.02;
+  --leading-snug: 1.16;
   --leading-normal: 1.55;
-  --leading-relaxed: 1.65;
+  --leading-relaxed: 1.66;
 
-  /* Spacing Scale (deliberate macro-whitespace jumps) */
+  /* Spacing Scale (generous editorial whitespace cadence) */
   --space-1: 0.25rem;   /* 4px */
   --space-2: 0.5rem;    /* 8px */
   --space-3: 0.75rem;   /* 12px */
@@ -73,19 +77,19 @@
   --space-6: 2rem;      /* 32px */
   --space-8: 3.25rem;   /* 52px */
   --space-10: 5rem;     /* 80px */
-  --space-12: 7rem;     /* 112px */
+  --space-12: 7.25rem;  /* 116px */
   --space-14: 8.5rem;   /* 136px */
 
-  /* Concentric Radius Scale (crisp industrial precision) */
-  --radius-xs: 3px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  /* Concentric Machined Radius Scale */
+  --radius-xs: 2px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
   --radius-full: 9999px;
 
   /* Elevation (strictly neutral, restrained, layered) */
-  --shadow-subtle: 0 1px 2px rgba(19, 19, 18, 0.05), 0 6px 18px rgba(19, 19, 18, 0.05);
-  --shadow-drawer: -1px 0 0 rgba(19, 19, 18, 0.08), -16px 0 44px rgba(19, 19, 18, 0.16);
-  --shadow-modal: 0 1px 2px rgba(19, 19, 18, 0.08), 0 24px 56px rgba(19, 19, 18, 0.22);
+  --shadow-subtle: 0 1px 2px rgba(17, 17, 16, 0.05), 0 6px 18px rgba(17, 17, 16, 0.05);
+  --shadow-drawer: -1px 0 0 rgba(17, 17, 16, 0.08), -16px 0 44px rgba(17, 17, 16, 0.16);
+  --shadow-modal: 0 1px 2px rgba(17, 17, 16, 0.08), 0 24px 56px rgba(17, 17, 16, 0.22);
 
   /* Layout */
   --container-max: 1340px;
@@ -95,6 +99,6 @@
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 150ms;
-  --duration-base: 240ms;
-  --duration-reveal: 600ms;
+  --duration-base: 220ms;
+  --duration-reveal: 580ms;
 }
