@@ -14,7 +14,7 @@
   const STORAGE_KEY = 'mycase_bag_v1';
 
   const state = {
-    collection: 'all',
+    activeCase: 'all',
     model: 'all',
     sort: 'featured',
     defaultModel: 'iphone-16-pro',
@@ -34,18 +34,18 @@
   function readFiltersFromUrl() {
     try {
       const params = new URLSearchParams(window.location.search);
-      const col = params.get('collection');
+      const caseParam = params.get('case');
       const mod = params.get('model');
       const sort = params.get('sort');
 
-      if (col && (col === 'all' || DATA.COLLECTIONS.some(function (c) { return c.id === col; }))) {
-        state.collection = col;
+      if (caseParam && (caseParam === 'all' || DATA.PRODUCTS.some(function (p) { return p.id === caseParam; }))) {
+        state.activeCase = caseParam;
       }
       if (mod && (mod === 'all' || DATA.MODELS.some(function (m) { return m.id === mod; }))) {
         state.model = mod;
         if (mod !== 'all') state.defaultModel = mod;
       }
-      if (sort && ['featured', 'price-asc', 'price-desc', 'rating'].indexOf(sort) !== -1) {
+      if (sort && ['featured', 'thinnest', 'drop', 'price-asc', 'price-desc'].indexOf(sort) !== -1) {
         state.sort = sort;
       }
     } catch (_) {
@@ -56,8 +56,9 @@
   function syncFiltersToUrl() {
     try {
       const url = new URL(window.location.href);
-      if (state.collection === 'all') url.searchParams.delete('collection');
-      else url.searchParams.set('collection', state.collection);
+      url.searchParams.delete('collection');
+      if (state.activeCase === 'all') url.searchParams.delete('case');
+      else url.searchParams.set('case', state.activeCase);
 
       if (state.model === 'all') url.searchParams.delete('model');
       else url.searchParams.set('model', state.model);
@@ -76,7 +77,13 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      // Keep only items matching our active 4 iPhone flagships and iPhone models
+      return parsed.filter(function (item) {
+        const validProd = DATA.PRODUCTS.some(function (p) { return p.id === item.productId; });
+        const validMod = DATA.MODELS.some(function (m) { return m.id === item.modelId; });
+        return validProd && validMod;
+      });
     } catch (_) {
       return [];
     }
@@ -99,7 +106,7 @@
     return found ? found.label : 'iPhone 16 Pro';
   }
 
-  const CUSTOM_IMAGE_MODELS = ['galaxy-s25-ultra', 'pixel-9-pro', 'iphone-16'];
+  const CUSTOM_IMAGE_MODELS = ['iphone-16'];
 
   function getFinishSlug(finish) {
     if (!finish || !finish.image) return 'aramid-obsidian';
@@ -128,12 +135,11 @@
     if (modelId && CUSTOM_IMAGE_MODELS.indexOf(modelId) !== -1) {
       const slug = getFinishSlug(finish);
       const base = 'assets/images/models/' + modelId + '/case-' + slug;
-      const bezelOrigin = modelId === 'pixel-9-pro' ? '48% 22%' : '35% 24%';
       return [
         { id: 'back', label: 'Back 3/4 View', image: base + '.jpg', origin: '50% 50%', scale: 1 },
         { id: 'side', label: 'Side Profile & Buttons', image: base + '-side.jpg', origin: '50% 50%', scale: 1 },
         { id: 'front', label: 'Front & MagSafe', image: base + '-front.jpg', origin: '50% 50%', scale: 1 },
-        { id: 'bezel', label: 'Camera Bezel Macro', image: base + '.jpg', origin: bezelOrigin, scale: 2.05 }
+        { id: 'bezel', label: 'Camera Bezel Macro', image: base + '.jpg', origin: '35% 24%', scale: 2.05 }
       ];
     }
     return getFinishAngles(finish);
@@ -232,82 +238,64 @@
   }
 
   /* ------------------------------------------------------------------------
-     Render Collections — Four Materials, Four Disciplines
-     Computes starting prices, drop specs, and finish swatches strictly from
-     verified DATA.PRODUCTS entries.
+     Render Exclusive 4-Flagship Material Showcase
      ------------------------------------------------------------------------ */
   function renderCollections() {
     if (!dom.collectionsGrid) return;
-    dom.collectionsGrid.innerHTML = DATA.COLLECTIONS.map(function (col, idx) {
-      const code = '0' + (idx + 1);
-      const items = DATA.PRODUCTS.filter(function (p) { return p.collection === col.id; });
-      const minPrice = items.length
-        ? Math.min.apply(null, items.map(function (p) { return p.price; }))
-        : null;
-      const dropRating = items.length ? items[0].specs.dropRating : '';
-
-      const seenHex = {};
-      const swatches = [];
-      items.forEach(function (p) {
-        p.finishes.forEach(function (f) {
-          if (!seenHex[f.hex]) {
-            seenHex[f.hex] = true;
-            swatches.push(f);
-          }
-        });
-      });
-
-      const swatchesHtml = swatches.map(function (f) {
+    dom.collectionsGrid.innerHTML = DATA.PRODUCTS.map(function (product, idx) {
+      const primaryFinish = product.finishes[0];
+      const swatchesHtml = product.finishes.map(function (f) {
         return '<span class="collection-card__swatch" title="' + escapeHtml(f.name) + '" style="background-color:' + f.hex + '"></span>';
       }).join('');
 
-      const priceHtml = minPrice !== null
-        ? '<span class="collection-card__price">From ' + formatCurrency(minPrice).replace('.00', '') + '</span>'
-        : '';
+      const highlightsHtml = (product.highlights || []).map(function (item) {
+        return '<li>' + escapeHtml(item) + '</li>';
+      }).join('');
 
-      const countLabel = items.length + (items.length === 1 ? ' case' : ' cases');
+      const finishNote = product.finishes.length === 1
+        ? primaryFinish.name
+        : product.finishes.length + ' finishes';
 
       return (
-        '<button type="button" class="collection-card collection-card--' + col.id + ' reveal" style="--stagger:' + idx + '" data-collection-jump="' + col.id + '">' +
-          '<div class="collection-card__media">' +
-            '<img class="collection-card__img" src="' + col.image + '" alt="' + escapeHtml(col.alt) + '" width="600" height="800" loading="lazy">' +
-            '<span class="collection-card__media-tag" aria-hidden="true">' + escapeHtml(col.spec) + '</span>' +
-          '</div>' +
+        '<article class="collection-card collection-card--' + product.material + ' reveal" style="--stagger:' + idx + '">' +
+          '<button type="button" class="collection-card__media" data-quickview="' + product.id + '" aria-label="Inspect ' + escapeHtml(product.name) + ' in 360 degree 3D">' +
+            '<img class="collection-card__img" src="' + primaryFinish.image + '" alt="' + escapeHtml(product.name + ' iPhone case in ' + primaryFinish.name) + '" width="600" height="800" loading="lazy">' +
+          '</button>' +
           '<div class="collection-card__body">' +
             '<div class="collection-card__content">' +
               '<div class="collection-card__top">' +
-                '<span class="collection-card__index">' + code + '</span>' +
-                priceHtml +
+                '<span class="collection-card__spec">' + escapeHtml(product.editionTag) + '</span>' +
+                '<span class="collection-card__price">' + formatCurrency(product.price).replace('.00', '') + '</span>' +
               '</div>' +
-              '<h3 class="collection-card__name">' + escapeHtml(col.name) + '</h3>' +
-              '<p class="collection-card__desc">' + escapeHtml(col.tagline) + '</p>' +
+              '<h3 class="collection-card__name">' + escapeHtml(product.name) + '</h3>' +
+              '<p class="collection-card__desc">' + escapeHtml(product.shortDesc) + '</p>' +
+              '<ul class="collection-card__highlights">' + highlightsHtml + '</ul>' +
             '</div>' +
             '<div class="collection-card__footer">' +
               '<div class="collection-card__meta-row">' +
-                '<span class="collection-card__meta">' + escapeHtml(countLabel) + (dropRating ? ' &middot; ' + escapeHtml(dropRating) + ' drop' : '') + '</span>' +
+                '<span class="collection-card__meta">' + escapeHtml(product.specs.thickness) + ' &middot; ' + escapeHtml(product.specs.dropRating) + ' drop &middot; ' + escapeHtml(finishNote) + '</span>' +
                 '<span class="collection-card__swatches" aria-hidden="true">' + swatchesHtml + '</span>' +
               '</div>' +
-              '<span class="collection-card__cta"><span>Explore ' + escapeHtml(col.name) + '</span><span class="collection-card__arrow" aria-hidden="true">&#8594;</span></span>' +
+              '<div class="collection-card__actions">' +
+                '<button type="button" class="collection-card__action-3d" data-quickview="' + product.id + '">360&deg; 3D View</button>' +
+                '<button type="button" class="collection-card__cta" data-case-jump="' + product.id + '"><span>Configure</span><span class="collection-card__arrow" aria-hidden="true">&#8594;</span></button>' +
+              '</div>' +
             '</div>' +
           '</div>' +
-        '</button>'
+        '</article>'
       );
     }).join('');
   }
 
   /* ------------------------------------------------------------------------
-     Render Guided Device Selector Pills (with verified compatible counts)
+     Render iPhone Model Selector Pills
      ------------------------------------------------------------------------ */
   function renderDevicePills() {
     if (!dom.devicePills) return;
-    const allCount = DATA.PRODUCTS.length;
     const pills = [
-      { id: 'all', label: 'All Devices', count: allCount }
+      { id: 'all', label: 'All iPhone 16' }
     ].concat(DATA.MODELS.map(function (m) {
-      const count = DATA.PRODUCTS.filter(function (p) {
-        return p.models.indexOf(m.id) !== -1;
-      }).length;
-      return { id: m.id, label: m.label, count: count };
+      return { id: m.id, label: m.label };
     }));
 
     dom.devicePills.innerHTML = pills.map(function (pill) {
@@ -315,32 +303,27 @@
       return (
         '<button type="button" class="device-pill" data-device-pill="' + pill.id + '" aria-pressed="' + pressed + '">' +
           '<span>' + escapeHtml(pill.label) + '</span>' +
-          '<span class="device-pill__count">' + pill.count + '</span>' +
         '</button>'
       );
     }).join('');
 
     if (dom.deviceBarStatus) {
       if (state.model === 'all') {
-        dom.deviceBarStatus.textContent = 'Showing all ' + allCount + ' cases across ' + DATA.MODELS.length + ' device models';
+        dom.deviceBarStatus.textContent = 'All 4 flagship cases fit iPhone 16 Pro Max, 16 Pro & iPhone 16';
       } else {
-        const compatCount = DATA.PRODUCTS.filter(function (p) {
-          return p.models.indexOf(state.model) !== -1;
-        }).length;
-        dom.deviceBarStatus.textContent = compatCount + ' cases compatible with ' + getModelLabel(state.model);
+        dom.deviceBarStatus.textContent = 'Previewing ' + getModelLabel(state.model) + ' fit & camera cutout';
       }
     }
   }
 
   /* ------------------------------------------------------------------------
-     Render Product Card Markup (shared by Best Sellers & Shop Grid)
+     Render Product Card Markup (4-Column Grid & Expanded Focus Spotlight)
      ------------------------------------------------------------------------ */
-  function buildProductCardHtml(product, idx, contextPrefix) {
+  function buildProductCardHtml(product, idx, isSpotlight) {
     const finishIdx = state.selectedFinishes[product.id] || 0;
     const activeFinish = product.finishes[finishIdx] || product.finishes[0];
 
     const hasSelectedDevice = state.model !== 'all';
-    const isCompatible = !hasSelectedDevice || product.models.indexOf(state.model) !== -1;
     const targetModelId = getProductActiveModel(product);
     const targetModelLabel = getModelLabel(targetModelId);
 
@@ -359,28 +342,57 @@
       ? '<span class="product-card__badge">' + escapeHtml(product.badge) + '</span>'
       : '';
 
-    const fitmentHtml = isCompatible
-      ? '<div class="product-card__fitment">' +
-          '<span><span class="product-card__fitment-dot" aria-hidden="true"></span>' +
-            (hasSelectedDevice ? 'Fits ' : 'Selected: ') + escapeHtml(targetModelLabel) +
-          '</span>' +
-        '</div>'
-      : '<div class="product-card__fitment product-card__fitment--unavailable">' +
-          '<span><span class="product-card__fitment-dot" aria-hidden="true"></span>Not made for ' + escapeHtml(getModelLabel(state.model)) + '</span>' +
-        '</div>';
+    const fitmentText = (hasSelectedDevice ? 'Fits ' : '') + targetModelLabel;
+    const cardImageSrc = getModelImage(activeFinish, targetModelId);
 
-    const ctaHtml = isCompatible
-      ? '<button type="button" class="btn btn--primary btn--full btn--sm" data-add-to-cart="' + product.id + '">' +
-          'Add to Bag &middot; ' + formatCurrency(product.price) +
-        '</button>'
-      : '<button type="button" class="btn btn--secondary btn--full btn--sm" data-quickview="' + product.id + '">' +
-          'Inspect Compatible Models' +
-        '</button>';
+    if (isSpotlight) {
+      const highlightsHtml = (product.highlights || []).map(function (item) {
+        return '<li>' + escapeHtml(item) + '</li>';
+      }).join('');
 
-    const cardImageSrc = getModelImage(activeFinish, isCompatible ? targetModelId : product.models[0]);
+      return (
+        '<article class="product-card product-card--spotlight reveal" data-product-card="' + product.id + '" data-context="spotlight">' +
+          '<div class="product-card__media">' +
+            badgeHtml +
+            '<button type="button" class="product-card__img-btn" data-quickview="' + product.id + '" aria-label="Inspect ' + escapeHtml(product.name) + ' in 3D and studio angles">' +
+              '<img class="product-card__img" src="' + cardImageSrc + '" alt="' + escapeHtml(product.name + ' for ' + targetModelLabel + ' in ' + activeFinish.name) + '" width="600" height="800">' +
+            '</button>' +
+            '<button type="button" class="product-card__quick-view" data-quickview="' + product.id + '" aria-label="Open 360 degree 3D viewer for ' + escapeHtml(product.name) + '">360&deg; 3D</button>' +
+          '</div>' +
+          '<div class="product-card__spotlight-body">' +
+            '<span class="product-card__material-tag">' + escapeHtml(product.materialLabel) + '</span>' +
+            '<div class="product-card__header">' +
+              '<h3 class="product-card__name">' +
+                '<button type="button" class="product-card__name-btn" data-quickview="' + product.id + '">' + escapeHtml(product.name) + '</button>' +
+              '</h3>' +
+              '<span class="product-card__price">' + formatCurrency(product.price) + '</span>' +
+            '</div>' +
+            '<p class="product-card__sub">' + escapeHtml(product.longDesc) + '</p>' +
+            '<ul class="product-card__spotlight-list">' + highlightsHtml + '</ul>' +
+            '<div class="product-card__swatches-row">' +
+              '<div class="swatch-group" role="radiogroup" aria-label="Finish options for ' + escapeHtml(product.name) + '">' +
+                swatchesHtml +
+              '</div>' +
+              '<span class="product-card__finish-label" data-finish-label="' + product.id + '">' + escapeHtml(activeFinish.name) + '</span>' +
+            '</div>' +
+            '<div class="product-card__specs">' +
+              '<span>' + escapeHtml(product.specs.thickness) + '</span>' +
+              '<span>' + escapeHtml(product.specs.dropRating) + ' drop</span>' +
+              '<span>' + escapeHtml(product.specs.weight) + '</span>' +
+              '<span>' + escapeHtml(product.specs.magsafe) + '</span>' +
+            '</div>' +
+            '<div class="product-card__fitment"><span>' + escapeHtml(fitmentText) + '</span></div>' +
+            '<div class="product-card__spotlight-actions">' +
+              '<button type="button" class="btn btn--primary" data-add-to-cart="' + product.id + '">Add to Bag &middot; ' + formatCurrency(product.price) + '</button>' +
+              '<button type="button" class="btn btn--secondary" data-quickview="' + product.id + '">Inspect 360&deg; 3D</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }
 
     return (
-      '<article class="product-card reveal" style="--stagger:' + (idx % 4) + '" data-product-card="' + product.id + '" data-context="' + contextPrefix + '">' +
+      '<article class="product-card reveal" style="--stagger:' + (idx % 4) + '" data-product-card="' + product.id + '" data-context="catalog">' +
         '<div class="product-card__media">' +
           badgeHtml +
           '<button type="button" class="product-card__img-btn" data-quickview="' + product.id + '" aria-label="Inspect ' + escapeHtml(product.name) + ' in 3D and studio angles">' +
@@ -388,7 +400,6 @@
           '</button>' +
           '<button type="button" class="product-card__quick-view" data-quickview="' + product.id + '" aria-label="Open 360 degree 3D viewer for ' + escapeHtml(product.name) + '">360&deg; 3D</button>' +
         '</div>' +
-        '<span class="product-card__sku">' + escapeHtml(product.sku) + '</span>' +
         '<div class="product-card__header">' +
           '<h3 class="product-card__name">' +
             '<button type="button" class="product-card__name-btn" data-quickview="' + product.id + '">' + escapeHtml(product.name) + '</button>' +
@@ -407,37 +418,29 @@
           '<span>' + escapeHtml(product.specs.dropRating) + ' drop</span>' +
           '<span>' + product.rating.toFixed(1) + ' (' + product.reviewCount + ')</span>' +
         '</div>' +
-        fitmentHtml +
-        ctaHtml +
+        '<div class="product-card__fitment"><span>' + escapeHtml(fitmentText) + '</span></div>' +
+        '<button type="button" class="btn btn--primary btn--full btn--sm" data-add-to-cart="' + product.id + '">' +
+          'Add to Bag &middot; ' + formatCurrency(product.price) +
+        '</button>' +
       '</article>'
     );
-  }
-
-  function renderBestSellers() {
-    if (!dom.bestsellersGrid) return;
-    const sellers = DATA.PRODUCTS.filter(function (p) { return p.bestSeller; });
-    dom.bestsellersGrid.innerHTML = sellers.map(function (p, idx) {
-      return buildProductCardHtml(p, idx, 'bestseller');
-    }).join('');
   }
 
   function getFilteredProducts() {
     let list = DATA.PRODUCTS.slice();
 
-    if (state.collection !== 'all') {
-      list = list.filter(function (p) { return p.collection === state.collection; });
+    if (state.activeCase !== 'all') {
+      list = list.filter(function (p) { return p.id === state.activeCase; });
     }
 
-    if (state.model !== 'all') {
-      list = list.filter(function (p) { return p.models.indexOf(state.model) !== -1; });
-    }
-
-    if (state.sort === 'price-asc') {
+    if (state.sort === 'thinnest') {
+      list.sort(function (a, b) { return a.specs.thicknessMm - b.specs.thicknessMm; });
+    } else if (state.sort === 'drop') {
+      list.sort(function (a, b) { return b.specs.dropM - a.specs.dropM; });
+    } else if (state.sort === 'price-asc') {
       list.sort(function (a, b) { return a.price - b.price; });
     } else if (state.sort === 'price-desc') {
       list.sort(function (a, b) { return b.price - a.price; });
-    } else if (state.sort === 'rating') {
-      list.sort(function (a, b) { return b.rating - a.rating || b.reviewCount - a.reviewCount; });
     }
 
     return list;
@@ -446,9 +449,9 @@
   function renderFilterControls() {
     renderDevicePills();
     if (dom.filterTabs) {
-      const buttons = dom.filterTabs.querySelectorAll('[data-filter-collection]');
+      const buttons = dom.filterTabs.querySelectorAll('[data-filter-case]');
       buttons.forEach(function (btn) {
-        const isCurrent = btn.getAttribute('data-filter-collection') === state.collection;
+        const isCurrent = btn.getAttribute('data-filter-case') === state.activeCase;
         btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
       });
     }
@@ -465,80 +468,45 @@
       dom.sortSelect.value = state.sort;
     }
     if (dom.catalogClearBtn) {
-      dom.catalogClearBtn.hidden = (state.collection === 'all' && state.model === 'all');
+      dom.catalogClearBtn.hidden = (state.activeCase === 'all' && state.model === 'all' && state.sort === 'featured');
     }
   }
 
   function renderProducts() {
     if (!dom.productsGrid) return;
     const filtered = getFilteredProducts();
+    const isSpotlight = filtered.length === 1 && state.activeCase !== 'all';
+
+    dom.productsGrid.setAttribute('data-focused', isSpotlight ? 'true' : 'false');
 
     if (dom.catalogCount) {
-      dom.catalogCount.textContent = filtered.length + (filtered.length === 1 ? ' case' : ' cases');
-    }
-
-    if (filtered.length === 0) {
-      dom.productsGrid.innerHTML =
-        '<div class="empty-state">' +
-          '<h3 class="empty-state__title">No cases match this combination</h3>' +
-          '<p class="empty-state__desc">Try viewing all collections or switching your device model filter.</p>' +
-          '<button type="button" class="btn btn--primary" id="reset-filters-btn">Reset all filters</button>' +
-        '</div>';
-      const resetBtn = document.getElementById('reset-filters-btn');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', function () {
-          state.collection = 'all';
-          state.model = 'all';
-          state.sort = 'featured';
-          syncFiltersToUrl();
-          renderFilterControls();
-          renderProducts();
-        });
-      }
-      return;
+      dom.catalogCount.textContent = isSpotlight
+        ? 'Focused: ' + filtered[0].name
+        : filtered.length + ' flagship cases';
     }
 
     dom.productsGrid.innerHTML = filtered.map(function (p, idx) {
-      return buildProductCardHtml(p, idx, 'catalog');
+      return buildProductCardHtml(p, idx, isSpotlight);
     }).join('');
 
     observeReveals();
   }
 
   /* ------------------------------------------------------------------------
-     Render Verified Lineup Specification Comparison Table
+     Render Verified 4-Flagship Specification Comparison Table
      ------------------------------------------------------------------------ */
   function renderSpecMatrix() {
     if (!dom.specMatrixTable) return;
-    const rows = DATA.COLLECTIONS.map(function (col) {
-      const items = DATA.PRODUCTS.filter(function (p) { return p.collection === col.id; });
-      if (!items.length) return '';
-
-      const thicknesses = items.map(function (p) { return p.specs.thickness; });
-      const uniqueThick = thicknesses.filter(function (v, i) { return thicknesses.indexOf(v) === i; });
-      const thickLabel = uniqueThick.length > 1
-        ? uniqueThick[0] + ' \u2013 ' + uniqueThick[uniqueThick.length - 1]
-        : uniqueThick[0];
-
-      const weights = items.map(function (p) { return p.specs.weight; });
-      const uniqueWeights = weights.filter(function (v, i) { return weights.indexOf(v) === i; });
-      const weightLabel = uniqueWeights.length > 1
-        ? uniqueWeights[0] + ' \u2013 ' + uniqueWeights[uniqueWeights.length - 1]
-        : uniqueWeights[0];
-
-      const dropLabel = items[0].specs.dropRating;
-      const magsafeLabel = items[0].specs.magsafe;
-      const minPrice = Math.min.apply(null, items.map(function (p) { return p.price; }));
-
+    const rows = DATA.PRODUCTS.map(function (product) {
       return (
         '<tr>' +
-          '<td><button type="button" class="spec-matrix__col-btn" data-collection-jump="' + col.id + '">' + escapeHtml(col.name) + '</button></td>' +
-          '<td>' + escapeHtml(thickLabel) + '</td>' +
-          '<td>' + escapeHtml(dropLabel) + '</td>' +
-          '<td>' + escapeHtml(weightLabel) + '</td>' +
-          '<td>' + escapeHtml(magsafeLabel) + '</td>' +
+          '<td><button type="button" class="spec-matrix__col-btn" data-quickview="' + product.id + '">' + escapeHtml(product.name) + '</button></td>' +
+          '<td>' + escapeHtml(product.specs.thickness) + '</td>' +
+          '<td>' + escapeHtml(product.specs.dropRating) + '</td>' +
+          '<td>' + escapeHtml(product.specs.weight) + '</td>' +
+          '<td>' + escapeHtml(product.specs.magsafe) + '</td>' +
           '<td>2-Year</td>' +
-          '<td class="spec-matrix__price">From ' + formatCurrency(minPrice).replace('.00', '') + '</td>' +
+          '<td class="spec-matrix__price">' + formatCurrency(product.price).replace('.00', '') + '</td>' +
         '</tr>'
       );
     }).join('');
@@ -546,13 +514,13 @@
     dom.specMatrixTable.innerHTML =
       '<thead>' +
         '<tr>' +
-          '<th scope="col">Collection</th>' +
-          '<th scope="col">Wall Profile</th>' +
+          '<th scope="col">Flagship Case</th>' +
+          '<th scope="col">Thickness</th>' +
           '<th scope="col">Drop Rating</th>' +
-          '<th scope="col">Mass</th>' +
+          '<th scope="col">Weight</th>' +
           '<th scope="col">MagSafe Pull</th>' +
           '<th scope="col">Warranty</th>' +
-          '<th scope="col">Starting Price</th>' +
+          '<th scope="col">Price</th>' +
         '</tr>' +
       '</thead>' +
       '<tbody>' + rows + '</tbody>';
@@ -744,14 +712,14 @@
       dom.cartItemsWrap.innerHTML =
         '<div class="cart-empty">' +
           '<p class="cart-empty__title">Your bag is empty</p>' +
-          '<p style="margin:0 0 var(--space-5);">Explore Aramid, Full-Grain Leather, Optic Clear, and Terra Rugged cases.</p>' +
-          '<button type="button" class="btn btn--primary" id="cart-empty-shop-btn">Explore Best Sellers</button>' +
+          '<p style="margin:0 0 var(--space-5);">Explore Minimal &Oslash; Aramid, Atelier Leather, Optic Clear, and Terra Rugged for iPhone.</p>' +
+          '<button type="button" class="btn btn--primary" id="cart-empty-shop-btn">Explore the 4 Flagships</button>' +
         '</div>';
       const emptyBtn = document.getElementById('cart-empty-shop-btn');
       if (emptyBtn) {
         emptyBtn.addEventListener('click', function () {
           closeOverlay(dom.cartDrawer);
-          const targetSection = document.getElementById('bestsellers');
+          const targetSection = document.getElementById('shop');
           if (targetSection) targetSection.scrollIntoView({ behavior: 'smooth' });
         });
       }
@@ -938,7 +906,7 @@
         });
       }
       const finishLabelEl = document.getElementById('qv-finish-label');
-      if (finishLabelEl) finishLabelEl.textContent = '1. Select Finish: ' + fin.name;
+      if (finishLabelEl) finishLabelEl.textContent = 'Finish: ' + fin.name;
       const barMetaEl = document.getElementById('gallery-bar-meta');
       if (barMetaEl) barMetaEl.textContent = '360° Interactive 3D · ' + fin.name;
       dom.quickViewBody.querySelectorAll('[data-qv-swatch]').forEach(function (btn) {
@@ -1084,31 +1052,33 @@
             galleryStageHtml +
           '</div>' +
           '<div class="quickview__body">' +
-            '<span class="quickview__sku">' + escapeHtml(product.sku) + ' &middot; ' + escapeHtml(product.collectionLabel) + '</span>' +
+            '<span class="quickview__sku">' + escapeHtml(product.materialLabel) + '</span>' +
             '<h2 class="quickview__title" id="quickview-title">' + escapeHtml(product.name) + '</h2>' +
             '<div class="quickview__price-row">' +
               '<span class="quickview__price">' + formatCurrency(product.price) + '</span>' +
-              '<span class="quickview__rating">' + product.rating.toFixed(1) + ' / 5 (' + product.reviewCount + ' verified reviews)</span>' +
+              '<span class="quickview__rating">' + product.rating.toFixed(1) + ' / 5 (' + product.reviewCount + ' reviews)</span>' +
             '</div>' +
             '<p class="quickview__desc">' + escapeHtml(product.longDesc) + '</p>' +
             '<div class="field">' +
-              '<span class="field__label" id="qv-finish-label">1. Select Finish: ' + escapeHtml(fin.name) + '</span>' +
+              '<span class="field__label" id="qv-finish-label">Finish: ' + escapeHtml(fin.name) + '</span>' +
               '<div class="swatch-group" role="radiogroup" aria-label="Finish selection">' + swatches + '</div>' +
             '</div>' +
             '<div class="field">' +
-              '<label class="field__label" for="qv-model-select">2. Select Device Model</label>' +
+              '<label class="field__label" for="qv-model-select">iPhone model</label>' +
               '<select id="qv-model-select" class="select-control">' + modelOptions + '</select>' +
             '</div>' +
             '<div class="quickview__specs-grid">' +
-              '<div><span class="spec-cell__label">Wall Thickness</span><span class="spec-cell__value">' + escapeHtml(product.specs.thickness) + '</span></div>' +
-              '<div><span class="spec-cell__label">Drop Protection</span><span class="spec-cell__value">' + escapeHtml(product.specs.dropRating) + '</span></div>' +
-              '<div><span class="spec-cell__label">Mass</span><span class="spec-cell__value">' + escapeHtml(product.specs.weight) + '</span></div>' +
-              '<div><span class="spec-cell__label">Magnetic Hold</span><span class="spec-cell__value">' + escapeHtml(product.specs.magsafe) + '</span></div>' +
+              '<div><span class="spec-cell__label">Thickness</span><span class="spec-cell__value">' + escapeHtml(product.specs.thickness) + '</span></div>' +
+              '<div><span class="spec-cell__label">Drop rating</span><span class="spec-cell__value">' + escapeHtml(product.specs.dropRating) + '</span></div>' +
+              '<div><span class="spec-cell__label">Weight</span><span class="spec-cell__value">' + escapeHtml(product.specs.weight) + '</span></div>' +
+              '<div><span class="spec-cell__label">MagSafe hold</span><span class="spec-cell__value">' + escapeHtml(product.specs.magsafe) + '</span></div>' +
             '</div>' +
             '<div class="quickview__guarantees" aria-label="Included coverage">' +
-              '<span class="quickview__guarantee-item"><span class="quickview__guarantee-dot" aria-hidden="true"></span>Flush N52 MagSafe</span>' +
-              '<span class="quickview__guarantee-item"><span class="quickview__guarantee-dot" aria-hidden="true"></span>2-Year Warranty</span>' +
-              '<span class="quickview__guarantee-item"><span class="quickview__guarantee-dot" aria-hidden="true"></span>Free Shipping $65+</span>' +
+              '<span class="quickview__guarantee-item">Flush N52 MagSafe</span>' +
+              '<span aria-hidden="true">&middot;</span>' +
+              '<span class="quickview__guarantee-item">2-Year Warranty</span>' +
+              '<span aria-hidden="true">&middot;</span>' +
+              '<span class="quickview__guarantee-item">Free Shipping $65+</span>' +
             '</div>' +
             '<button type="button" class="btn btn--primary btn--full" id="qv-add-btn">Add to Bag &middot; ' + formatCurrency(product.price) + '</button>' +
           '</div>' +
@@ -1344,12 +1314,12 @@
     document.addEventListener('click', function (e) {
       const target = e.target;
 
-      // Collection card or footer link jump to filtered catalog
-      const colJump = target.closest('[data-collection-jump]');
-      if (colJump) {
-        if (colJump.tagName === 'A') e.preventDefault();
-        const colId = colJump.getAttribute('data-collection-jump');
-        state.collection = colId;
+      // Flagship card or footer link jump to focused Shop spotlight
+      const caseJump = target.closest('[data-case-jump]');
+      if (caseJump) {
+        if (caseJump.tagName === 'A') e.preventDefault();
+        const caseId = caseJump.getAttribute('data-case-jump');
+        state.activeCase = caseId;
         syncFiltersToUrl();
         renderFilterControls();
         renderProducts();
@@ -1402,25 +1372,24 @@
       }
     });
 
-    // Collection filter tabs
+    // Flagship focus tabs
     if (dom.filterTabs) {
       dom.filterTabs.addEventListener('click', function (e) {
-        const tab = e.target.closest('[data-filter-collection]');
+        const tab = e.target.closest('[data-filter-case]');
         if (!tab) return;
-        state.collection = tab.getAttribute('data-filter-collection');
+        state.activeCase = tab.getAttribute('data-filter-case');
         syncFiltersToUrl();
         renderFilterControls();
         renderProducts();
       });
     }
 
-    // Device model filters (device pills + toolbar + header + mobile nav synced)
+    // iPhone model selector (device pills + toolbar + header + mobile nav synced)
     function handleModelChange(val) {
       state.model = val;
       if (val !== 'all') state.defaultModel = val;
       syncFiltersToUrl();
       renderFilterControls();
-      renderBestSellers();
       renderProducts();
     }
 
@@ -1434,11 +1403,11 @@
 
     if (dom.catalogClearBtn) {
       dom.catalogClearBtn.addEventListener('click', function () {
-        state.collection = 'all';
+        state.activeCase = 'all';
         state.model = 'all';
+        state.sort = 'featured';
         syncFiltersToUrl();
         renderFilterControls();
-        renderBestSellers();
         renderProducts();
       });
     }
@@ -1650,7 +1619,6 @@
   readFiltersFromUrl();
   renderCollections();
   renderSpecMatrix();
-  renderBestSellers();
   renderFilterControls();
   renderProducts();
   renderReviews();

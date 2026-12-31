@@ -21,16 +21,17 @@
   --color-ink-surface: #111110;
 
   /* Structural Hairlines & Borders */
-  --color-border: #D8D1C3;
-  --color-border-strong: #B3AA9A;
-  --color-rule: #121211;
-  --color-border-dark: rgba(246, 243, 236, 0.16);
-  --color-border-dark-strong: rgba(246, 243, 236, 0.36);
+  --color-border: #DDD7CA;
+  --color-border-subtle: rgba(18, 18, 17, 0.09);
+  --color-border-strong: #BEB6A6;
+  --color-rule: #2A2926;
+  --color-border-dark: rgba(246, 243, 236, 0.14);
+  --color-border-dark-strong: rgba(246, 243, 236, 0.3);
 
   /* Ink / Text (High-Readability WCAG AA+/AAA) */
   --color-ink: #121211;
   --color-ink-secondary: #3B3935;
-  --color-ink-muted: #524F49;
+  --color-ink-muted: #4A4742;
   --color-ink-inverse: #F6F3EC;
   --color-ink-inverse-muted: #D2CDC2;
 
@@ -53,16 +54,16 @@
   --font-sans: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Consistent Accessible Type Scale (floor 13px for mono micro-tags, 15px UI/nav, 17px body) */
-  --text-micro: 0.8125rem; /* 13px - compact mono tags, SKUs, section rail indices */
-  --text-xs: 0.875rem;     /* 14px - technical specs, captions, fine metadata */
+  /* Consistent Accessible Type Scale (floor 14px for labels/captions, 15px UI/nav, 17px body) */
+  --text-micro: 0.875rem;  /* 14px - compact labels, tags, spec captions */
+  --text-xs: 0.875rem;     /* 14px - technical specs, captions, secondary metadata */
   --text-sm: 0.9375rem;    /* 15px - navigation links, buttons, filter tabs, labels */
   --text-base: 1.0625rem;  /* 17px - primary body copy & descriptions */
   --text-md: 1.1875rem;    /* 19px - lead paragraphs, card headings, key spec values */
-  --text-lg: 1.5rem;       /* 24px - collection titles, review headlines */
-  --text-xl: 2.125rem;     /* 34px - modal display titles & review score */
-  --text-2xl: clamp(2.35rem, 4.1vw, 3.55rem);   /* editorial section display */
-  --text-hero: clamp(2.65rem, 5.1vw, 4.75rem);  /* flagship hero centerpiece */
+  --text-lg: 1.4375rem;    /* 23px - collection titles, feature & review headings */
+  --text-xl: 2rem;         /* 32px - modal titles & review score */
+  --text-2xl: clamp(2.25rem, 3.9vw, 3.35rem);   /* selective editorial section display */
+  --text-hero: clamp(2.65rem, 5vw, 4.6rem);     /* flagship hero centerpiece */
 
   /* Line Heights */
   --leading-tight: 1.02;

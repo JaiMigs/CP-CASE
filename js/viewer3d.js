@@ -2,10 +2,10 @@
    MyCase Interactive 3D Phone Case Viewer (Three.js + OrbitControls)
    - Full 360-degree horizontal & vertical orbit with damped natural inertia
    - Mouse drag, scroll wheel zoom, and mobile 1-finger rotate / 2-finger pinch
-   - Proportion-accurate procedural 3D phone case meshes per device model
-     (iPhone 16 Pro Max, iPhone 16 Pro, iPhone 16, Galaxy S25 Ultra, Pixel 9 Pro)
+   - Proportion-accurate procedural 3D phone case meshes per iPhone model
+     (iPhone 16 Pro Max, iPhone 16 Pro, iPhone 16)
    - Procedural PBR textures (600D Aramid weave, pebbled full-grain leather,
-     translucent polycarbonate, micro-knurled rugged TPU, liquid silicone)
+     translucent polycarbonate, micro-knurled rugged TPU)
    - Built-in GLTFLoader hook for optional future .glb CAD models
    ========================================================================== */
 
@@ -40,24 +40,6 @@ const MODEL_SPECS = {
     r: 0.118,
     wall: 0.03,
     camera: { type: 'pill-vertical', w: 0.175, h: 0.34, r: 0.084, x: -0.205, y: 0.51 },
-    bottomPort: 'usbc'
-  },
-  'galaxy-s25-ultra': {
-    w: 0.79,
-    h: 1.635,
-    d: 0.118,
-    r: 0.05,
-    wall: 0.032,
-    camera: { type: 'samsung-vertical', w: 0.23, h: 0.44, r: 0.06, x: -0.21, y: 0.51 },
-    bottomPort: 'spen'
-  },
-  'pixel-9-pro': {
-    w: 0.735,
-    h: 1.545,
-    d: 0.116,
-    r: 0.115,
-    wall: 0.031,
-    camera: { type: 'pixel-visor', w: 0.54, h: 0.175, r: 0.085, x: 0.0, y: 0.49 },
     bottomPort: 'usbc'
   }
 };
